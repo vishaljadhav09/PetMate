@@ -3,7 +3,7 @@ import { hs, vs } from '@/theme/metrics';
 
 export const styles = StyleSheet.create((theme) => ({
   skeleton: {
-    backgroundColor: theme.colors.background.surfaceAlt,
+    backgroundColor: theme.colors.background.chip,
     variants: {
       variant: {
         text: {

@@ -2,6 +2,7 @@ import { Pressable, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { UniActivityIndicator, UniIonicons } from '@/common/components/uni';
 import { useAnimatedPress } from '@/hooks/useAnimatedPress';
+import type { IconColors } from '@/theme/types';
 import { ICON_SIZES, styles } from './IconButton.styles';
 import type { IconButtonProps } from './IconButton.types';
 
@@ -17,6 +18,7 @@ export function IconButton({
   icon,
   variant = 'ghost',
   size = 'md',
+  iconColor,
   disabled = false,
   loading = false,
   onPress,
@@ -32,9 +34,10 @@ export function IconButton({
     colors: {
       text: { inverse: string; primary: string };
       brand: { primary: string };
-      icon: { primary: string };
+      icon: IconColors;
     };
   }) => {
+    if (iconColor) return theme.colors.icon[iconColor];
     const colorMap = {
       primary: theme.colors.text.inverse,
       secondary: theme.colors.text.primary,

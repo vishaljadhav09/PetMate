@@ -10,6 +10,8 @@ export interface BackgroundColors {
   app: string;
   surface: string;
   surfaceAlt: string;
+  /** Quiet chip/track fill behind selectable pills (the prototype's `--chip`). */
+  chip: string;
   section: string;
   elevated: string;
   input: string;
@@ -45,6 +47,8 @@ export interface IconColors {
   muted: string;
   inverse: string;
   accent: string;
+  /** Filled favorite heart (the prototype's `--heart`); not an error color. */
+  heart: string;
 }
 
 export interface StateColors {

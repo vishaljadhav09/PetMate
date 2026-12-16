@@ -14,6 +14,8 @@ export interface IconButtonProps {
   variant?: IconButtonVariant;
   /** Size of the button. Defaults to `'md'`. */
   size?: IconButtonSize;
+  /** Semantic icon color that overrides the variant's default (e.g. `'heart'` for a saved favorite). */
+  iconColor?: IconProps['variant'];
   /** Whether the button is disabled. Defaults to `false`. */
   disabled?: boolean;
   /** Whether to show a loading indicator instead of the icon. Defaults to `false`. */

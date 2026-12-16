@@ -11,7 +11,7 @@ export const styles = StyleSheet.create((theme) => ({
     variants: {
       variant: {
         solid: {
-          backgroundColor: theme.colors.background.surfaceAlt,
+          backgroundColor: theme.colors.background.chip,
         },
         outline: {
           borderWidth: 1,

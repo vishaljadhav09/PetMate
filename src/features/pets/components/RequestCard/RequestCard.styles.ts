@@ -35,7 +35,7 @@ export const styles = StyleSheet.create((theme) => ({
     paddingVertical: vs(9),
     paddingHorizontal: hs(10),
     borderRadius: hs(9),
-    backgroundColor: theme.colors.background.surfaceAlt,
+    backgroundColor: theme.colors.background.chip,
   },
   messageText: {
     fontSize: rf(13),

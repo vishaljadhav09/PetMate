@@ -9,7 +9,7 @@ export const styles = StyleSheet.create((theme) => ({
     height: THUMB_SIZE,
     borderRadius: hs(14),
     overflow: 'hidden' as const,
-    backgroundColor: theme.colors.background.surfaceAlt,
+    backgroundColor: theme.colors.background.chip,
   },
   image: {
     width: '100%' as const,

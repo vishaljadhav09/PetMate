@@ -28,7 +28,7 @@ export const styles = StyleSheet.create((theme) => ({
       },
       tone: {
         neutral: {
-          backgroundColor: theme.colors.background.surfaceAlt,
+          backgroundColor: theme.colors.background.chip,
           borderColor: theme.colors.border.default,
         },
         success: { backgroundColor: theme.colors.state.successBg },

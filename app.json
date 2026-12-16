@@ -24,7 +24,7 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png",
-        "backgroundColor": "#0F172A"
+        "backgroundColor": "#3B4C39"
       },
       "package": "com.petmate.app",
       "googleServicesFile": "./google-services.json"
@@ -56,10 +56,10 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#0F172A",
+          "backgroundColor": "#F8F3EB",
           "dark": {
             "image": "./assets/splash-icon.png",
-            "backgroundColor": "#020617"
+            "backgroundColor": "#151A14"
           }
         }
       ],

@@ -90,6 +90,7 @@ export default function PetDetailScreen() {
         right={
           <IconButton
             icon={isFavorite ? 'heart' : 'heart-outline'}
+            iconColor={isFavorite ? 'heart' : 'secondary'}
             accessibilityLabel={isFavorite ? t('favorites.remove') : t('favorites.add')}
             variant="ghost"
             onPress={() => toggleFavorite.mutate({ petId: pet.id, isFavorite })}

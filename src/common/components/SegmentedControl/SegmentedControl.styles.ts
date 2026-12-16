@@ -3,11 +3,11 @@ import { hs, rf, vs } from '@/theme/metrics';
 
 export const SEGMENT_PADDING = hs(3);
 
-// A cream track with a raised white pill under the active segment (.segmented in the prototype).
+// A chip-tinted track with a raised white pill under the active segment (.segmented in the prototype).
 export const styles = StyleSheet.create((theme) => ({
   container: {
     flexDirection: 'row' as const,
-    backgroundColor: theme.colors.background.surfaceAlt,
+    backgroundColor: theme.colors.background.chip,
     borderRadius: hs(11),
     padding: SEGMENT_PADDING,
     position: 'relative' as const,

@@ -57,8 +57,8 @@ export const THEME_METADATA: Record<
 > = {
   default: {
     name: 'Default',
-    description: 'Modern indigo theme',
-    baseColor: '#6366F1',
+    description: 'Forest, olive and cream PetMate palette with a marigold accent',
+    baseColor: '#4F6244',
   },
 };
 

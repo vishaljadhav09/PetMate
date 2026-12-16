@@ -27,6 +27,7 @@ const PARITY: Record<string, (colors: ThemeColors) => string> = {
   app: (c) => c.background.app,
   surface: (c) => c.background.surface,
   'surface-alt': (c) => c.background.surfaceAlt,
+  chip: (c) => c.background.chip,
   section: (c) => c.background.section,
   border: (c) => c.border.default,
   'brand.primary': (c) => c.brand.primary,

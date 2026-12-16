@@ -4,7 +4,7 @@ import { vs } from '@/theme/metrics';
 export const styles = StyleSheet.create((theme) => ({
   track: {
     width: '100%',
-    backgroundColor: theme.colors.background.surfaceAlt,
+    backgroundColor: theme.colors.background.chip,
     overflow: 'hidden' as const,
     variants: {
       size: {

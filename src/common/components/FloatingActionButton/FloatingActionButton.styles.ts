@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native-unistyles';
 import { hs, rf } from '@/theme/metrics';
 
-// .fab in the prototype: a 52px marigold rounded square with a forest "+".
+// A 52px accent-green rounded square with a forest "+".
 export const styles = StyleSheet.create((theme) => ({
   anchor: (bottom: number) => ({
     position: 'absolute' as const,

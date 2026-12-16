@@ -1,98 +1,89 @@
 import type { ThemeColors } from './types';
 
-/**
- * Dark Theme
- *
- * Night version of the PetMate palette: the same forest, marigold and clay
- * hues, lightened so they stay readable on a warm near-black background.
- *
- * Color Philosophy:
- * - Primary: Sage (#8DB596) - the forest green, lifted for dark surfaces
- * - Secondary: Pale Sage (#C5D8C8) - soft readable accents
- * - Tertiary: Marigold (#F0B55A) - warm accent that glows on dark
- * - Error: Soft Clay (#E58A6B)
- */
+/** Dark PetMate theme (Biota palette): lifted olive and cream on deep forest surfaces. */
 export const darkColors: ThemeColors = {
   mode: 'dark',
 
-  avatar: ['#5C7A63', '#C0644A', '#C98B2E', '#7A9A81', '#A9744F', '#4F7059'],
+  avatar: ['#A8BF95', '#F0847D', '#F1AC45', '#D6E0CB', '#88ADC0', '#A9744F'],
 
   brand: {
-    primary: '#8DB596',
-    secondary: '#C5D8C8',
-    tertiary: '#F0B55A',
-    primaryVariant: '#A9CBB1',
-    secondaryVariant: '#DCE9DE',
+    primary: '#A8BF95',
+    secondary: '#D6E0CB',
+    tertiary: '#F1AC45',
+    primaryVariant: '#BFD2AE',
+    secondaryVariant: '#3B4C39',
   },
 
   background: {
-    app: '#14130F',
-    surface: '#1E1C17',
-    surfaceAlt: '#29261F',
-    section: '#1F2B22',
-    elevated: '#26231D',
-    input: '#1E1C17',
-    disabled: '#1A1812',
-    modal: '#1E1C17',
-    tabBar: 'rgba(20, 19, 15, 0.92)',
+    app: '#151A14',
+    surface: '#1D241B',
+    surfaceAlt: '#262F24',
+    chip: '#2B3529',
+    section: '#22301F',
+    elevated: '#242D22',
+    input: '#1D241B',
+    disabled: '#2B3529',
+    modal: '#1D241B',
+    tabBar: 'rgba(21, 26, 20, 0.92)',
   },
 
   text: {
-    primary: '#F4EFE3',
-    secondary: '#C9C1B1',
-    tertiary: '#A39B8A',
-    muted: '#7D7666',
-    inverse: '#14130F',
-    accent: '#F0B55A',
-    link: '#8DB596',
-    linkHover: '#A9CBB1',
+    primary: '#F4EADE',
+    secondary: '#CFD6C6',
+    tertiary: '#A6AF9E',
+    muted: '#A6AF9E',
+    inverse: '#151A14',
+    accent: '#F1AC45',
+    link: '#A8BF95',
+    linkHover: '#BFD2AE',
   },
 
   border: {
-    default: '#38342B',
-    subtle: '#26231D',
-    strong: '#4E4939',
-    focus: '#8DB596',
-    disabled: '#26231D',
+    default: '#3A4536',
+    subtle: '#2B3529',
+    strong: '#52604B',
+    focus: '#A8BF95',
+    disabled: '#2B3529',
   },
 
   icon: {
-    primary: '#8DB596',
-    secondary: '#C5D8C8',
-    tertiary: '#7D7666',
-    muted: '#4E4939',
-    inverse: '#14130F',
-    accent: '#F0B55A',
+    primary: '#A8BF95',
+    secondary: '#D6E0CB',
+    tertiary: '#A6AF9E',
+    muted: '#52604B',
+    inverse: '#151A14',
+    accent: '#F1AC45',
+    heart: '#F0847D',
   },
 
   state: {
-    success: '#8DB596',
-    successBg: 'rgba(141, 181, 150, 0.18)',
-    warning: '#F0B55A',
-    warningBg: 'rgba(240, 181, 90, 0.18)',
-    error: '#E58A6B',
-    errorBg: 'rgba(229, 138, 107, 0.18)',
-    info: '#A9CBB1',
-    infoBg: 'rgba(169, 203, 177, 0.16)',
-    mutedBg: 'rgba(167, 158, 140, 0.16)',
-    disabled: '#4E4939',
+    success: '#A8BF95',
+    successBg: 'rgba(168, 191, 149, 0.18)',
+    warning: '#F1AC45',
+    warningBg: 'rgba(241, 172, 69, 0.18)',
+    error: '#F0847D',
+    errorBg: 'rgba(233, 96, 90, 0.18)',
+    info: '#88ADC0',
+    infoBg: 'rgba(136, 173, 192, 0.16)',
+    mutedBg: 'rgba(166, 175, 158, 0.16)',
+    disabled: '#52604B',
   },
 
   overlay: {
     modal: 'rgba(0, 0, 0, 0.7)',
-    pressed: 'rgba(141, 181, 150, 0.15)',
-    hover: 'rgba(141, 181, 150, 0.08)',
-    focus: 'rgba(141, 181, 150, 0.2)',
+    pressed: 'rgba(168, 191, 149, 0.15)',
+    hover: 'rgba(168, 191, 149, 0.08)',
+    focus: 'rgba(168, 191, 149, 0.2)',
     ripple: 'rgba(255, 255, 255, 0.2)',
     shadow: 'rgba(0, 0, 0, 0.5)',
   },
 
   gradient: {
-    primary: ['#1F2B22', '#8DB596'],
-    secondary: ['#8DB596', '#A9CBB1'],
-    accent: ['#B9791E', '#F0B55A'],
-    success: ['#3C5A46', '#8DB596'],
-    highlight: ['#F0B55A', '#F7D08F'],
+    primary: ['#22301F', '#A8BF95'],
+    secondary: ['#A8BF95', '#BFD2AE'],
+    accent: ['#3B4C39', '#F1AC45'],
+    success: ['#4F6244', '#A8BF95'],
+    highlight: ['#F1AC45', '#F4EADE'],
   },
 
   shadow: {
