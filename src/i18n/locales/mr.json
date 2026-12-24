@@ -34,16 +34,54 @@
     "noEligiblePetsMessage": "शोध तुमच्या स्वतःच्या पात्र प्राण्याशी जुळवला जातो — पाहण्यास सुरुवात करण्यासाठी एक जोडा.",
     "matchingForLabel": "यांच्यासाठी जोडी शोधत आहात",
     "searchPlaceholder": "जात शोधा",
-    "verifiedOnlyLabel": "फक्त सत्यापित प्रोफाइल",
     "radiusLabel": "शोध त्रिज्या",
     "radiusOption": "{{km}} किमी",
-    "vaccinatedOnlyLabel": "फक्त लसीकरण झालेले",
     "approximateNote": "मालकांच्या गोपनीयतेसाठी ठिकाणे अंदाजे (सुमारे ५०० मीटर) दाखवली जातात.",
     "locationDenied": "स्थान प्रवेश बंद आहे. जवळचे प्राणी शोधण्यासाठी तुमचे शहर टाका, किंवा सेटिंग्जमध्ये स्थान परवानगी द्या.",
     "locationUnavailable": "आम्हाला तुमचे स्थान मिळाले नाही. त्याऐवजी तुमचे शहर टाका.",
     "cityPlaceholder": "तुमचे शहर, उदा. पुणे",
     "searchCityAction": "या शहरात शोधा",
-    "retryLocationAction": "माझे सध्याचे स्थान वापरा"
+    "retryLocationAction": "माझे सध्याचे स्थान वापरा",
+    "filters": {
+      "title": "निकाल फिल्टर करा",
+      "reset": "रीसेट",
+      "apply": "निकाल दाखवा",
+      "button": "फिल्टर",
+      "buttonWithCount": "फिल्टर ({{count}})",
+      "studTermsLabel": "प्रजननाच्या अटी",
+      "anyTerms": "कोणत्याही अटी",
+      "sortLabel": "क्रमवारी",
+      "sort": {
+        "nearest": "सर्वात जवळचे",
+        "rating": "सर्वोच्च रेटिंग",
+        "verified": "पडताळलेले आधी"
+      },
+      "sameBreedOnly": {
+        "title": "फक्त समान जात ({{breed}})",
+        "description": "फक्त तंतोतंत जुळणाऱ्या जाती दाखवा"
+      },
+      "verifiedOnly": {
+        "title": "फक्त पडताळलेले प्रोफाइल",
+        "description": "प्रशासकाने तपासलेले आरोग्य प्रमाणपत्र किंवा वंशावळ कागदपत्रे"
+      },
+      "vaccinatedOnly": {
+        "title": "लसीकरण अद्ययावत",
+        "description": "मालकाने प्रमाणित केलेली चालू वार्षिक लसीकरणे"
+      },
+      "pedigreeOnly": {
+        "title": "वंशावळ नोंदणीकृत",
+        "description": "नोंदणी क्रमांक नोंदवलेला असावा"
+      }
+    },
+    "savedFilter": "जतन केलेले ({{count}})",
+    "view": {
+      "list": "यादी",
+      "map": "नकाशा"
+    },
+    "map": {
+      "label": "तुमच्या जवळील {{count}} पाळीव प्राणी दाखवणारा नकाशा",
+      "radiusCaption": "{{km}} किमी आत"
+    }
   },
   "pets": {
     "species": {
@@ -96,7 +134,9 @@
     },
     "pendingApproval": "मंजुरीच्या प्रतीक्षेत",
     "hiddenListing": "लपवलेले",
-    "verifiedPet": "सत्यापित"
+    "verifiedPet": "सत्यापित",
+    "pedigreeShort": "वंशावळ",
+    "feeAmount": "₹{{amount}}"
   },
   "myPets": {
     "title": "माझे पाळीव प्राणी",
@@ -197,7 +237,17 @@
     "addressHelp": "खाजगी. डिव्हाइस स्थान बंद असताना घराजवळचे प्राणी शोधण्यासाठीच वापरला जातो.",
     "stateLabel": "राज्य",
     "pincodeLabel": "पिनकोड",
-    "addressNotFound": "सेव्ह झाले, पण हा पत्ता शोधता आला नाही, म्हणून जवळचा शोध तुमचे डिव्हाइस स्थान वापरेल."
+    "addressNotFound": "सेव्ह झाले, पण हा पत्ता शोधता आला नाही, म्हणून जवळचा शोध तुमचे डिव्हाइस स्थान वापरेल.",
+    "stats": {
+      "pets": "प्राणी",
+      "completed": "पूर्ण",
+      "trust": "विश्वास रेटिंग"
+    },
+    "reviews": {
+      "title": "अलीकडील रेटिंग",
+      "empty": "अजून रेटिंग नाहीत.",
+      "anonymous": "मालक"
+    }
   },
   "requests": {
     "title": "विनंत्या",

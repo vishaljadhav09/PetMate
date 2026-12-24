@@ -14,10 +14,13 @@ import {
 } from '@/common/components';
 import { signOut } from '@/features/auth/services/authService';
 import { OwnerAvatar } from '@/features/pets/components/OwnerAvatar';
+import { useMatchRequests } from '@/features/pets/hooks/useMatchRequests';
 import { useMyPets } from '@/features/pets/hooks/usePets';
 import { DeleteAccountDialog } from '@/features/profile/components/DeleteAccountDialog';
 import { LanguageSelector } from '@/features/profile/components/LanguageSelector';
 import { ProfileForm } from '@/features/profile/components/ProfileForm';
+import { ProfileStats } from '@/features/profile/components/ProfileStats';
+import { ReviewsList } from '@/features/profile/components/ReviewsList';
 import { useMyProfile } from '@/features/profile/hooks/useProfile';
 
 export default function ProfileTab() {
@@ -25,6 +28,7 @@ export default function ProfileTab() {
   const router = useRouter();
   const { data: profile, isLoading: isProfileLoading } = useMyProfile();
   const { data: myPets } = useMyPets();
+  const { data: requests } = useMatchRequests();
   const [isDeleteDialogVisible, setIsDeleteDialogVisible] = useState(false);
 
   if (isProfileLoading || !profile) {
@@ -52,6 +56,13 @@ export default function ProfileTab() {
           </View>
         </Card>
 
+        <ProfileStats
+          petCount={myPets?.length ?? 0}
+          completedMatches={(requests ?? []).filter((r) => r.status === 'completed').length}
+          ratingAverage={profile.ratingAvg}
+          ratingCount={profile.ratingCount}
+        />
+
         <Card variant="surface">
           <DetailRow label={t('profile.phoneLabel')} value={profile.phone || '—'} divider />
           <DetailRow
@@ -77,6 +88,8 @@ export default function ProfileTab() {
           />
           <DetailRow label={t('profile.petsListedLabel')} value={`${myPets?.length ?? 0}`} />
         </Card>
+
+        <ReviewsList userId={profile.id} />
 
         <Notice glyph="🛡️" message={t('profile.safetyNotice')} />
 

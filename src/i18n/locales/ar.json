@@ -33,16 +33,54 @@
     "noEligiblePetsMessage": "تعتمد صفحة الاكتشاف على أحد حيواناتك المؤهلة — أضف واحدًا لبدء التصفح.",
     "matchingForLabel": "المطابقة مع",
     "searchPlaceholder": "ابحث عن سلالة",
-    "verifiedOnlyLabel": "الملفات الموثّقة فقط",
     "radiusLabel": "نطاق البحث",
     "radiusOption": "{{km}} كم",
-    "vaccinatedOnlyLabel": "المُلقَّحة فقط",
     "approximateNote": "المواقع تقريبية (نحو 500 م) لحماية خصوصية المالكين.",
     "locationDenied": "الوصول إلى الموقع متوقف. أدخل مدينتك للعثور على حيوانات قريبة، أو اسمح بالموقع من الإعدادات.",
     "locationUnavailable": "تعذر الحصول على موقعك. أدخل مدينتك بدلًا من ذلك.",
     "cityPlaceholder": "مدينتك، مثل Pune",
     "searchCityAction": "ابحث في هذه المدينة",
-    "retryLocationAction": "استخدم موقعي الحالي"
+    "retryLocationAction": "استخدم موقعي الحالي",
+    "filters": {
+      "title": "تصفية النتائج",
+      "reset": "إعادة ضبط",
+      "apply": "عرض النتائج",
+      "button": "التصفية",
+      "buttonWithCount": "التصفية ({{count}})",
+      "studTermsLabel": "شروط التزاوج",
+      "anyTerms": "أي شروط",
+      "sortLabel": "الترتيب حسب",
+      "sort": {
+        "nearest": "الأقرب",
+        "rating": "الأعلى تقييمًا",
+        "verified": "الموثّقون أولًا"
+      },
+      "sameBreedOnly": {
+        "title": "نفس السلالة فقط ({{breed}})",
+        "description": "إظهار السلالات المطابقة تمامًا فقط"
+      },
+      "verifiedOnly": {
+        "title": "الملفات الموثّقة فقط",
+        "description": "شهادة صحية أو أوراق نسب راجعها المشرف"
+      },
+      "vaccinatedOnly": {
+        "title": "التطعيمات محدّثة",
+        "description": "تطعيمات سنوية حديثة يقرّ بها المالك"
+      },
+      "pedigreeOnly": {
+        "title": "نسب مسجّل",
+        "description": "يتضمن رقم تسجيل محفوظًا"
+      }
+    },
+    "savedFilter": "المحفوظة ({{count}})",
+    "view": {
+      "list": "قائمة",
+      "map": "خريطة"
+    },
+    "map": {
+      "label": "خريطة تعرض {{count}} حيوانًا بالقرب منك",
+      "radiusCaption": "ضمن {{km}} كم"
+    }
   },
   "pets": {
     "species": {
@@ -95,7 +133,9 @@
     },
     "pendingApproval": "بانتظار الموافقة",
     "hiddenListing": "مخفي",
-    "verifiedPet": "موثّق"
+    "verifiedPet": "موثّق",
+    "pedigreeShort": "نسب",
+    "feeAmount": "₹{{amount}}"
   },
   "myPets": {
     "title": "حيواناتي",
@@ -196,7 +236,17 @@
     "addressHelp": "خاص. يُستخدم فقط للعثور على حيوانات قرب منزلك عند إيقاف موقع الجهاز.",
     "stateLabel": "الولاية",
     "pincodeLabel": "الرمز البريدي",
-    "addressNotFound": "تم الحفظ، لكن تعذر تحديد هذا العنوان، لذا سيستخدم البحث القريب موقع جهازك."
+    "addressNotFound": "تم الحفظ، لكن تعذر تحديد هذا العنوان، لذا سيستخدم البحث القريب موقع جهازك.",
+    "stats": {
+      "pets": "الحيوانات",
+      "completed": "المكتملة",
+      "trust": "تقييم الثقة"
+    },
+    "reviews": {
+      "title": "آخر التقييمات",
+      "empty": "لا توجد تقييمات بعد.",
+      "anonymous": "مالك"
+    }
   },
   "requests": {
     "title": "الطلبات",

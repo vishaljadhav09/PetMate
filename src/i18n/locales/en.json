@@ -34,16 +34,54 @@
     "noEligiblePetsMessage": "Discover is matched against one of your own eligible pets — add one to start browsing.",
     "matchingForLabel": "Matching for",
     "searchPlaceholder": "Search breed",
-    "verifiedOnlyLabel": "Verified profiles only",
     "radiusLabel": "Search radius",
     "radiusOption": "{{km}} km",
-    "vaccinatedOnlyLabel": "Vaccinated only",
     "approximateNote": "Locations are approximate (about 500 m) to protect owners’ privacy.",
     "locationDenied": "Location access is off. Enter your city to find pets nearby, or allow location in Settings.",
     "locationUnavailable": "We could not get your location. Enter your city instead.",
     "cityPlaceholder": "Your city, e.g. Pune",
     "searchCityAction": "Search this city",
-    "retryLocationAction": "Use my current location"
+    "retryLocationAction": "Use my current location",
+    "filters": {
+      "title": "Filter matches",
+      "reset": "Reset",
+      "apply": "Show results",
+      "button": "Filters",
+      "buttonWithCount": "Filters ({{count}})",
+      "studTermsLabel": "Breeding terms",
+      "anyTerms": "Any terms",
+      "sortLabel": "Sort by",
+      "sort": {
+        "nearest": "Nearest",
+        "rating": "Top rated",
+        "verified": "Verified first"
+      },
+      "sameBreedOnly": {
+        "title": "Same breed only ({{breed}})",
+        "description": "Only show exact breed matches for purebred litters"
+      },
+      "verifiedOnly": {
+        "title": "Verified profiles only",
+        "description": "Admin-checked health certificate or pedigree documents"
+      },
+      "vaccinatedOnly": {
+        "title": "Vaccinations up to date",
+        "description": "Owner-attested current annual vaccines"
+      },
+      "pedigreeOnly": {
+        "title": "Pedigree registered",
+        "description": "Includes a registration number on file"
+      }
+    },
+    "savedFilter": "Saved ({{count}})",
+    "view": {
+      "list": "List",
+      "map": "Map"
+    },
+    "map": {
+      "label": "Map showing {{count}} pets near you",
+      "radiusCaption": "Within {{km}} km"
+    }
   },
   "pets": {
     "species": {
@@ -96,7 +134,9 @@
     },
     "pendingApproval": "Pending approval",
     "hiddenListing": "Hidden",
-    "verifiedPet": "verified"
+    "verifiedPet": "verified",
+    "pedigreeShort": "Pedigree",
+    "feeAmount": "₹{{amount}}"
   },
   "myPets": {
     "title": "My pets",
@@ -197,7 +237,17 @@
     "addressHelp": "Private. Used only to find pets near your home when device location is off.",
     "stateLabel": "State",
     "pincodeLabel": "Pincode",
-    "addressNotFound": "Saved, but we couldn't locate this address, so nearby search will use your device location."
+    "addressNotFound": "Saved, but we couldn't locate this address, so nearby search will use your device location.",
+    "stats": {
+      "pets": "Pets",
+      "completed": "Completed",
+      "trust": "Trust rating"
+    },
+    "reviews": {
+      "title": "Recent reviews",
+      "empty": "No reviews yet.",
+      "anonymous": "Owner"
+    }
   },
   "requests": {
     "title": "Requests",

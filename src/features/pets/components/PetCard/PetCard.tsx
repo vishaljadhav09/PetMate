@@ -55,6 +55,15 @@ export function PetCard({ pet, onPress }: PetCardProps) {
               }
               tone={pet.vaccinationUpToDate ? 'success' : 'error'}
             />
+            {pet.pedigreeCertified && <Tag label={t('pets.pedigreeShort')} tone="info" />}
+            <Tag
+              label={
+                pet.studTerms.type === 'fixedFee' && pet.studTerms.feeAmount
+                  ? t('pets.feeAmount', { amount: pet.studTerms.feeAmount.toLocaleString('en-IN') })
+                  : t(`pets.studTerms.${pet.studTerms.type}`)
+              }
+              tone="muted"
+            />
             {!eligible && <Tag label={t('pets.breedingIneligible')} tone="error" />}
             {!pet.approved && <Tag label={t('pets.pendingApproval')} tone="warning" />}
             {pet.hidden && <Tag label={t('pets.hiddenListing')} tone="error" />}

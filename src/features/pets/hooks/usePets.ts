@@ -1,4 +1,10 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { useAuthStore } from '@/providers/auth/authStore';
 import {
   createPet,
@@ -69,6 +75,22 @@ export function usePetOwner(ownerId: string) {
     queryFn: () => fetchPetOwner(ownerId),
     enabled: !!ownerId,
   });
+}
+
+/** Average rating per owner id for a set of owners, sharing the cache with `usePetOwner`. */
+export function useOwnerRatings(ownerIds: string[]): Record<string, number> {
+  const uniqueIds = [...new Set(ownerIds)];
+  const results = useQueries({
+    queries: uniqueIds.map((id) => ({
+      queryKey: PETS_KEYS.owner(id),
+      queryFn: () => fetchPetOwner(id),
+    })),
+  });
+  const ratings: Record<string, number> = {};
+  results.forEach((result, index) => {
+    if (result.data) ratings[uniqueIds[index]] = result.data.ratingAverage;
+  });
+  return ratings;
 }
 
 export function useCreatePet() {

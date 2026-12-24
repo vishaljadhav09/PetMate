@@ -75,24 +75,89 @@ Most React Native templates give you a blank screen with routing. This one gives
 
 ## Quick Start
 
+### Prerequisites
+
+- Node.js 18+ and npm
+- For Android: Android Studio (SDK + an emulator or a USB-connected device with debugging on) and a JDK
+- For iOS: macOS with Xcode and its simulator
+- `google-services.json` in the project root (Firebase/Google config for Android; referenced by `app.json`)
+
+### 1. Install dependencies
+
 ```bash
-# 1. Clone the template
-git clone https://github.com/FouadMagdy01/RNCopilot.git my-app
-cd my-app
-
-# 2. Install dependencies
 npm install --legacy-peer-deps
-
-# 3. Set up environment (optional — app works without Supabase)
-cp .env.example .env
-
-# 4. Start developing
-npm start
 ```
 
-Then press `i` for iOS simulator or `a` for Android emulator.
+### 2. Configure environment
 
-> The app boots and works without Supabase configured. Just add credentials to `.env` when you're ready for auth and backend features.
+```bash
+cp .env.example .env      # Windows PowerShell: Copy-Item .env.example .env
+```
+
+| Variable                             | Purpose                                          |
+| ------------------------------------ | ------------------------------------------------ |
+| `EXPO_PUBLIC_SUPABASE_URL`           | Supabase project URL                             |
+| `EXPO_PUBLIC_SUPABASE_PUBLISHED_KEY` | Supabase anon (publishable) key                  |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`   | Google Sign-In web client ID                     |
+| `EXPO_PUBLIC_EAS_PROJECT_ID`         | EAS project ID (push notifications / EAS builds) |
+| `EXPO_PUBLIC_API_BASE_URL`           | Base URL for the Axios client                    |
+| `EXPO_PUBLIC_SENTRY_DSN`             | Optional crash reporting                         |
+| `EXPO_PUBLIC_APP_ENV`                | `development`, `staging` or `production`         |
+
+The app boots without Supabase credentials, but login and pet data need them. Run `npm run check-env` to verify your `.env`.
+
+### 3. Run with Expo
+
+PetMate uses native modules (MMKV, Google Sign-In, notifications), so it **does not run in Expo Go**. It runs in an Expo **development build** (`expo-dev-client`), which you install once and then use with the normal Expo dev server.
+
+**Option A: no Android Studio (EAS cloud build, free Expo account)**
+
+```bash
+npm install -g eas-cli
+eas login
+eas build --profile development --platform android   # builds a dev-client APK in the cloud
+```
+
+Download and install the APK on your phone (scan the QR code EAS prints), then start the dev server:
+
+```bash
+npx expo start --dev-client
+```
+
+Open the PetMate app on your phone and scan the QR code (phone and PC on the same Wi-Fi), or pick the server from the list.
+
+**Option B: local build (Android Studio or Xcode installed)**
+
+```bash
+npx expo run:android     # or: npx expo run:ios (macOS only)
+```
+
+This builds, installs the dev client on your emulator/device, and starts Metro.
+
+**Day to day:** once the dev client is installed, just run `npx expo start --dev-client` (or `npm start`). Rebuild only after adding or upgrading a native dependency or changing `app.json`.
+
+### 4. Backend (Supabase)
+
+The database schema, RLS policies, and edge functions live in [`supabase/`](supabase):
+
+1. Create a Supabase project and copy its URL and anon key into `.env`.
+2. Apply the SQL files in `supabase/migrations/` in order (`0001` → `0009`), or run `supabase link` then `supabase db push` with the [Supabase CLI](https://supabase.com/docs/guides/cli).
+3. Deploy edge functions if you need them: `supabase functions deploy cloudinary-sign delete-account send-push`.
+
+### 5. Verify your setup
+
+```bash
+npm run doctor      # checks the local environment
+npm run validate    # type-check + lint + format + i18n
+npm test            # unit tests
+```
+
+### Troubleshooting
+
+- **Stale bundle or odd errors:** `npx expo start --clear`.
+- **Peer dependency errors on install:** always use `--legacy-peer-deps`.
+- **Google Sign-In fails:** check `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` and that `google-services.json` matches the `com.petmate.app` package.
+- **`Unable to resolve module` after pulling:** rerun `npm install --legacy-peer-deps`, then restart Metro with `--clear`.
 
 ---
 

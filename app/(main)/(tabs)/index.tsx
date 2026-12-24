@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import {
   Button,
+  Chip,
   EmptyState,
   Input,
   Loading,
@@ -14,18 +15,25 @@ import {
   SearchBar,
   SegmentedControl,
   Select,
-  Switch,
   Text,
 } from '@/common/components';
+import { DiscoveryMap } from '@/features/pets/components/DiscoveryMap';
+import { FilterSheet } from '@/features/pets/components/FilterSheet';
 import { PetCard } from '@/features/pets/components/PetCard';
-import { useMyPets, useNearbyPets } from '@/features/pets/hooks/usePets';
+import { useFavoritePetIds } from '@/features/pets/hooks/useFavorites';
+import { useMyPets, useNearbyPets, useOwnerRatings } from '@/features/pets/hooks/usePets';
 import { isBreedingEligible } from '@/features/pets/utils/breedingEligibility';
+import {
+  applyDiscoverFilters,
+  countActiveFilters,
+  DEFAULT_DISCOVER_FILTERS,
+} from '@/features/pets/utils/discoverFilters';
+import type { DiscoverFilters } from '@/features/pets/utils/discoverFilters';
 import { useMyProfile } from '@/features/profile/hooks/useProfile';
 import { useCurrentLocation } from '@/hooks/useCurrentLocation';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 
-const RADIUS_OPTIONS_KM = [2, 5, 10, 25, 50];
-const DEFAULT_RADIUS_KM = 10;
+type ViewMode = 'list' | 'map';
 
 export default function DiscoverTab() {
   const { t } = useTranslation();
@@ -35,9 +43,12 @@ export default function DiscoverTab() {
   const { data: myProfile } = useMyProfile();
   const [matchingForPetId, setMatchingForPetId] = useState<string | undefined>(undefined);
   const [breedQuery, setBreedQuery] = useState('');
-  const [verifiedOnly, setVerifiedOnly] = useState(false);
-  const [vaccinatedOnly, setVaccinatedOnly] = useState(false);
-  const [radiusKm, setRadiusKm] = useState(DEFAULT_RADIUS_KM);
+  const [filters, setFilters] = useState<DiscoverFilters>(DEFAULT_DISCOVER_FILTERS);
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [viewMode, setViewMode] = useState<ViewMode>('list');
+  const [mapSelectedId, setMapSelectedId] = useState<string | undefined>(undefined);
+  const { data: savedIds } = useFavoritePetIds();
   const [cityQuery, setCityQuery] = useState('');
   const debouncedBreed = useDebouncedValue(breedQuery);
 
@@ -64,16 +75,31 @@ export default function DiscoverTab() {
       ? {
           lat: origin.lat,
           lng: origin.lng,
-          radiusKm,
+          radiusKm: filters.radiusKm,
           myPetId: matchingForPet.id,
           breed: debouncedBreed,
-          verifiedOnly,
-          vaccinatedOnly,
+          verifiedOnly: filters.verifiedOnly,
+          vaccinatedOnly: filters.vaccinatedOnly,
         }
       : undefined
   );
 
-  const results = useMemo(() => nearby.data?.pages.flat() ?? [], [nearby.data]);
+  const nearbyPets = useMemo(() => nearby.data?.pages.flat() ?? [], [nearby.data]);
+  const ownerRatings = useOwnerRatings(
+    filters.sortBy === 'rating' ? nearbyPets.map((pet) => pet.ownerId) : []
+  );
+  const matchingBreed = matchingForPet?.breed ?? '';
+  const results = useMemo(
+    () =>
+      applyDiscoverFilters(nearbyPets, filters, {
+        myBreed: matchingBreed,
+        ownerRatings,
+        savedIds: savedOnly ? (savedIds ?? []) : undefined,
+      }),
+    [nearbyPets, filters, matchingBreed, ownerRatings, savedOnly, savedIds]
+  );
+  const activeFilterCount = countActiveFilters(filters);
+  const mapSelectedPet = results.find((pet) => pet.id === mapSelectedId) ?? results[0];
 
   const header = <ScreenHeader title={t('discover.title')} subtitle={t('discover.subtitle')} />;
 
@@ -155,38 +181,41 @@ export default function DiscoverTab() {
           }))}
         />
 
-        <View className="gap-1.5">
-          <Text variant="label" color="secondary">
-            {t('discover.radiusLabel')}
-          </Text>
-          <SegmentedControl
-            value={String(radiusKm)}
-            onChange={(next) => setRadiusKm(Number(next))}
-            options={RADIUS_OPTIONS_KM.map((km) => ({
-              label: t('discover.radiusOption', { km }),
-              value: String(km),
-            }))}
-          />
-        </View>
-
         <SearchBar
           value={breedQuery}
           onChangeText={setBreedQuery}
           placeholder={t('discover.searchPlaceholder')}
         />
-      </View>
 
-      <View className="pb-2">
-        <Switch
-          label={t('discover.verifiedOnlyLabel')}
-          value={verifiedOnly}
-          onValueChange={setVerifiedOnly}
-        />
-        <Switch
-          label={t('discover.vaccinatedOnlyLabel')}
-          value={vaccinatedOnly}
-          onValueChange={setVaccinatedOnly}
-        />
+        <View className="flex-row items-center gap-2">
+          <View className="flex-1 flex-row flex-wrap items-center gap-2">
+            <Chip
+              label={
+                activeFilterCount > 0
+                  ? t('discover.filters.buttonWithCount', { count: activeFilterCount })
+                  : t('discover.filters.button')
+              }
+              selected={activeFilterCount > 0}
+              onPress={() => setIsFilterSheetOpen(true)}
+            />
+            <Chip
+              label={t('discover.savedFilter', { count: savedIds?.length ?? 0 })}
+              selected={savedOnly}
+              onPress={() => setSavedOnly((current) => !current)}
+            />
+          </View>
+          <View className="w-28">
+            <SegmentedControl
+              size="sm"
+              value={viewMode}
+              onChange={(next) => setViewMode(next as ViewMode)}
+              options={[
+                { label: t('discover.view.list'), value: 'list' },
+                { label: t('discover.view.map'), value: 'map' },
+              ]}
+            />
+          </View>
+        </View>
       </View>
 
       <Text variant="caption" color="muted" className="pb-3">
@@ -204,41 +233,61 @@ export default function DiscoverTab() {
           {t('discover.resultCount', { count: results.length })}
         </Text>
       )}
+
+      {viewMode === 'map' && origin && !isLoading && results.length > 0 && (
+        <View className="gap-3 pb-3">
+          <DiscoveryMap
+            pets={results}
+            origin={origin}
+            radiusKm={filters.radiusKm}
+            selectedPetId={mapSelectedPet?.id}
+            onSelectPet={(pet) => setMapSelectedId(pet.id)}
+          />
+          {mapSelectedPet && (
+            <PetCard pet={mapSelectedPet} onPress={() => openPet(mapSelectedPet.id)} />
+          )}
+        </View>
+      )}
     </View>
   );
 
+  const emptyState = (
+    <EmptyState glyph="🔍" title={t('discover.emptyTitle')} message={t('discover.emptyMessage')} />
+  );
+  const showMapInstead = viewMode === 'map' && results.length > 0;
+  let emptyComponent = emptyState;
+  if (isLoading) emptyComponent = <Loading />;
+  else if (showMapInstead) emptyComponent = <View />;
+
+  function openPet(petId: string) {
+    router.push({
+      pathname: '/pet/[id]',
+      params: { id: petId, senderPetId: matchingForPet.id },
+    });
+  }
+
   return (
     <ScreenContainer contentWidth="wide" edges={[]}>
+      <FilterSheet
+        visible={isFilterSheetOpen}
+        filters={filters}
+        myBreed={matchingForPet.breed}
+        onApply={(next) => {
+          setFilters(next);
+          setIsFilterSheetOpen(false);
+        }}
+        onDismiss={() => setIsFilterSheetOpen(false)}
+      />
       <ResponsiveList
-        data={isLoading ? [] : results}
+        data={isLoading || viewMode === 'map' ? [] : results}
         keyExtractor={(pet) => pet.id}
         headerComponent={listHeader}
-        renderItem={(pet) => (
-          <PetCard
-            pet={pet}
-            onPress={() =>
-              router.push({
-                pathname: '/pet/[id]',
-                params: { id: pet.id, senderPetId: matchingForPet.id },
-              })
-            }
-          />
-        )}
+        renderItem={(pet) => <PetCard pet={pet} onPress={() => openPet(pet.id)} />}
         onEndReached={() => {
           if (nearby.hasNextPage && !nearby.isFetchingNextPage) nearby.fetchNextPage();
         }}
         footerComponent={nearby.isFetchingNextPage ? <Loading /> : undefined}
-        emptyComponent={
-          isLoading ? (
-            <Loading />
-          ) : (
-            <EmptyState
-              glyph="🔍"
-              title={t('discover.emptyTitle')}
-              message={t('discover.emptyMessage')}
-            />
-          )
-        }
+        emptyComponent={emptyComponent}
       />
     </ScreenContainer>
   );
