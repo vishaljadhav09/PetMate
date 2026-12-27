@@ -1,0 +1,1 @@
+export { DiscoverSearchRow } from './DiscoverSearchRow';

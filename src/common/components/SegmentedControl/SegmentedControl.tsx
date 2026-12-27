@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -9,7 +9,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { useUnistyles } from 'react-native-unistyles';
-import { SEGMENT_PADDING, styles } from './SegmentedControl.styles';
+import { SEGMENT_GAP, SEGMENT_PADDING, styles } from './SegmentedControl.styles';
 import type { SegmentedControlProps, SegmentOption } from './SegmentedControl.types';
 
 /**
@@ -32,6 +32,7 @@ export function SegmentedControl({
   onChange,
   options,
   size = 'md',
+  tone = 'chip',
   disabled = false,
 }: SegmentedControlProps) {
   const selectedIndex = options.findIndex((o) => o.value === value);
@@ -39,7 +40,7 @@ export function SegmentedControl({
   const [containerWidth, setContainerWidth] = useState(0);
   const { theme } = useUnistyles();
 
-  styles.useVariants({ size, disabled });
+  styles.useVariants({ size, tone, disabled });
 
   const handleSelect = (optionValue: string, index: number) => {
     if (disabled) return;
@@ -49,13 +50,22 @@ export function SegmentedControl({
   };
 
   const segmentWidth =
-    containerWidth > 0 ? (containerWidth - SEGMENT_PADDING * 2) / options.length : 0;
+    containerWidth > 0
+      ? (containerWidth - SEGMENT_PADDING * 2 - SEGMENT_GAP * (options.length - 1)) / options.length
+      : 0;
 
   const indicatorStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: indicatorPosition.value * segmentWidth }],
+    transform: [{ translateX: indicatorPosition.value * (segmentWidth + SEGMENT_GAP) }],
     width: segmentWidth,
-    opacity: containerWidth > 0 ? 1 : 0,
+    opacity: containerWidth > 0 && selectedIndex >= 0 ? 1 : 0,
   }));
+
+  // A value set from outside (e.g. the radius slider) moves the indicator too.
+  useEffect(() => {
+    if (selectedIndex >= 0) {
+      indicatorPosition.value = withTiming(selectedIndex, { duration: 200 });
+    }
+  }, [selectedIndex, indicatorPosition]);
 
   const handleLayout = useCallback((e: LayoutChangeEvent) => {
     setContainerWidth(e.nativeEvent.layout.width);
@@ -64,22 +74,20 @@ export function SegmentedControl({
   return (
     <View style={styles.container} accessibilityRole="tablist" onLayout={handleLayout}>
       <Animated.View style={[styles.indicator, indicatorStyle]} />
-      {options.map((option, index) => {
-        const isSelected = option.value === value;
-        return (
-          <SegmentItem
-            key={option.value}
-            option={option}
-            index={index}
-            isSelected={isSelected}
-            disabled={disabled}
-            indicatorPosition={indicatorPosition}
-            activeColor={theme.colors.text.primary}
-            inactiveColor={theme.colors.text.secondary}
-            onPress={() => handleSelect(option.value, index)}
-          />
-        );
-      })}
+      {options.map((option, index) => (
+        <SegmentItem
+          key={option.value}
+          option={option}
+          index={index}
+          size={size}
+          isSelected={option.value === value}
+          disabled={disabled}
+          indicatorPosition={indicatorPosition}
+          activeColor={theme.colors.text.primary}
+          inactiveColor={theme.colors.text.muted}
+          onPress={() => handleSelect(option.value, index)}
+        />
+      ))}
     </View>
   );
 }
@@ -87,6 +95,7 @@ export function SegmentedControl({
 function SegmentItem({
   option,
   index,
+  size,
   isSelected,
   disabled,
   indicatorPosition,
@@ -96,6 +105,7 @@ function SegmentItem({
 }: {
   option: SegmentOption;
   index: number;
+  size: NonNullable<SegmentedControlProps['size']>;
   isSelected: boolean;
   disabled: boolean;
   indicatorPosition: SharedValue<number>;
@@ -103,6 +113,8 @@ function SegmentItem({
   inactiveColor: string;
   onPress: () => void;
 }) {
+  // Variants are scoped to the component that applies them.
+  styles.useVariants({ size });
   const textColorStyle = useAnimatedStyle(() => {
     const color = interpolateColor(
       indicatorPosition.value,
@@ -119,11 +131,16 @@ function SegmentItem({
         disabled={disabled}
         accessibilityRole="tab"
         accessibilityState={{ selected: isSelected }}
+        hitSlop={{ top: 6, bottom: 6 }}
       >
         <View style={styles.segmentContent}>
           {option.icon && <View style={styles.segmentIcon}>{option.icon}</View>}
-          <Animated.Text style={[styles.segmentText, textColorStyle]}>{option.label}</Animated.Text>
-          {option.count !== undefined && <Text style={styles.count}>{option.count}</Text>}
+          <Animated.Text style={[styles.segmentText, textColorStyle]} numberOfLines={1}>
+            {option.label}
+          </Animated.Text>
+          {option.count !== undefined && (
+            <Text style={styles.count(isSelected)}>{option.count}</Text>
+          )}
         </View>
       </Pressable>
     </View>

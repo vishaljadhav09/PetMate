@@ -4,10 +4,10 @@ import '../global.css';
 import { Fraunces_400Regular } from '@expo-google-fonts/fraunces/400Regular';
 import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
 import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
-import { WorkSans_400Regular } from '@expo-google-fonts/work-sans/400Regular';
-import { WorkSans_500Medium } from '@expo-google-fonts/work-sans/500Medium';
-import { WorkSans_600SemiBold } from '@expo-google-fonts/work-sans/600SemiBold';
-import { WorkSans_700Bold } from '@expo-google-fonts/work-sans/700Bold';
+import { PlusJakartaSans_400Regular } from '@expo-google-fonts/plus-jakarta-sans/400Regular';
+import { PlusJakartaSans_500Medium } from '@expo-google-fonts/plus-jakarta-sans/500Medium';
+import { PlusJakartaSans_600SemiBold } from '@expo-google-fonts/plus-jakarta-sans/600SemiBold';
+import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/700Bold';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
@@ -18,6 +18,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { ErrorBoundary } from '@/common/components/ErrorBoundary';
+import { toastConfig } from '@/common/components/ToastPill';
 import { usePushNotifications } from '@/features/notifications/hooks/usePushNotifications';
 import { useProtectedRoute } from '@/hooks/useProtectedRoute';
 import i18n from '@/i18n/config';
@@ -67,7 +68,7 @@ function AppContent() {
   return (
     <View style={styles.appContainer}>
       <RootNavigator />
-      <Toast />
+      <Toast config={toastConfig} position="bottom" bottomOffset={96} />
     </View>
   );
 }
@@ -77,10 +78,10 @@ export default function RootLayout() {
     Fraunces_400Regular,
     Fraunces_600SemiBold,
     Fraunces_700Bold,
-    WorkSans_400Regular,
-    WorkSans_500Medium,
-    WorkSans_600SemiBold,
-    WorkSans_700Bold,
+    PlusJakartaSans_400Regular,
+    PlusJakartaSans_500Medium,
+    PlusJakartaSans_600SemiBold,
+    PlusJakartaSans_700Bold,
   });
 
   const onLayoutRootView = useCallback(async () => {

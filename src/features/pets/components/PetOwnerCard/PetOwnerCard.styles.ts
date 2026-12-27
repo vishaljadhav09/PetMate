@@ -1,34 +1,52 @@
 import { StyleSheet } from 'react-native-unistyles';
 import { hs, rf, vs } from '@/theme/metrics';
 
-// .owner-row in the prototype.
 export const styles = StyleSheet.create((theme) => ({
-  row: {
-    flexDirection: 'row' as const,
-    alignItems: 'center' as const,
-    gap: hs(10),
-    marginVertical: vs(14),
-    padding: hs(11),
+  card: {
+    gap: vs(4),
+    padding: hs(14),
     backgroundColor: theme.colors.background.surface,
     borderWidth: 1,
     borderColor: theme.colors.border.default,
-    borderRadius: hs(13),
+    borderRadius: hs(16),
   },
-  info: {
-    flex: 1,
+  line: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: hs(6),
+  },
+  nameLine: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: hs(8),
   },
   name: {
+    flexShrink: 1,
     fontFamily: theme.fonts.semiBold,
-    fontSize: rf(13.5),
+    fontSize: rf(14),
+    color: theme.colors.text.primary,
   },
-  verifiedMark: {
-    fontFamily: theme.fonts.regular,
+  verified: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: hs(4),
+  },
+  verifiedLabel: {
     fontSize: rf(11),
-    color: theme.colors.brand.primary,
+    color: theme.colors.text.muted,
+  },
+  place: {
+    fontSize: rf(12),
+    color: theme.colors.text.subtle,
+    flexShrink: 1,
+  },
+  dot: {
+    fontSize: rf(12),
+    color: theme.colors.border.dot,
   },
   rating: {
-    marginTop: vs(1),
+    fontFamily: theme.fonts.medium,
     fontSize: rf(12),
-    color: theme.colors.text.secondary,
+    color: theme.colors.text.primary,
   },
 }));

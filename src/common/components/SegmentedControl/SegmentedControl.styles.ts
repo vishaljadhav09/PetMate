@@ -1,17 +1,22 @@
 import { StyleSheet, type UnistylesVariants } from 'react-native-unistyles';
 import { hs, rf, vs } from '@/theme/metrics';
 
-export const SEGMENT_PADDING = hs(3);
+export const SEGMENT_PADDING = hs(4);
+export const SEGMENT_GAP = hs(4);
 
-// A chip-tinted track with a raised white pill under the active segment (.segmented in the prototype).
+// A tinted track with a raised white pill under the active segment.
 export const styles = StyleSheet.create((theme) => ({
   container: {
     flexDirection: 'row' as const,
-    backgroundColor: theme.colors.background.chip,
-    borderRadius: hs(11),
+    borderRadius: hs(12),
     padding: SEGMENT_PADDING,
+    gap: SEGMENT_GAP,
     position: 'relative' as const,
     variants: {
+      tone: {
+        chip: { backgroundColor: theme.colors.background.chip },
+        muted: { backgroundColor: theme.colors.background.surfaceAlt },
+      },
       disabled: {
         true: {
           opacity: 0.5,
@@ -25,12 +30,17 @@ export const styles = StyleSheet.create((theme) => ({
     bottom: SEGMENT_PADDING,
     left: SEGMENT_PADDING,
     backgroundColor: theme.colors.background.surface,
-    borderRadius: hs(9),
     elevation: 1,
     shadowColor: theme.colors.shadow.color,
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.35,
+    shadowOpacity: 0.45,
     shadowRadius: 2,
+    variants: {
+      size: {
+        md: { borderRadius: hs(9) },
+        lg: { borderRadius: hs(10) },
+      },
+    },
   },
   // The cell shares the row equally and sits above the indicator.
   segment: {
@@ -41,16 +51,11 @@ export const styles = StyleSheet.create((theme) => ({
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
-    paddingVertical: vs(8),
-    paddingHorizontal: hs(6),
+    paddingHorizontal: hs(4),
     variants: {
       size: {
-        sm: {
-          paddingVertical: vs(6),
-        },
-        md: {
-          paddingVertical: vs(8),
-        },
+        md: { height: vs(36) },
+        lg: { height: vs(40) },
       },
     },
   },
@@ -59,24 +64,15 @@ export const styles = StyleSheet.create((theme) => ({
   },
   segmentText: {
     fontFamily: theme.fonts.semiBold,
+    fontSize: rf(12),
     textAlign: 'center' as const,
-    variants: {
-      size: {
-        sm: {
-          fontSize: rf(11.5),
-        },
-        md: {
-          fontSize: rf(12.5),
-        },
-      },
-    },
   },
-  count: {
-    marginLeft: hs(3),
-    fontFamily: theme.fonts.regular,
-    fontSize: rf(10),
-    color: theme.colors.text.muted,
-  },
+  count: (selected: boolean) => ({
+    marginLeft: hs(6),
+    fontFamily: theme.fonts.semiBold,
+    fontSize: rf(12),
+    color: selected ? theme.colors.brand.primary : theme.colors.text.subtle,
+  }),
 }));
 
 export type SegmentedControlStyleVariants = UnistylesVariants<typeof styles>;

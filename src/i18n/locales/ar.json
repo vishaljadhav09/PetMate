@@ -26,13 +26,12 @@
     "title": "اكتشف",
     "subtitle": "حيوانات أليفة متوافقة بالقرب منك",
     "distanceAway": "على بعد {{distance}} كم",
-    "resultCount": "{{count}} حيوان متوافق بالقرب منك",
-    "emptyTitle": "لا توجد حيوانات أليفة قريبة بعد",
-    "emptyMessage": "تحقق مرة أخرى قريبًا مع انضمام المزيد من الملاك إلى PetMate.",
+    "emptyTitle": "لا توجد حيوانات تطابق عوامل التصفية",
+    "emptyMessage": "جرّب توسيع نطاق البحث أو إعادة ضبط عوامل التصفية.",
     "noEligiblePetsTitle": "أضف حيوانًا في سن التزاوج للتصفح",
     "noEligiblePetsMessage": "تعتمد صفحة الاكتشاف على أحد حيواناتك المؤهلة — أضف واحدًا لبدء التصفح.",
     "matchingForLabel": "المطابقة مع",
-    "searchPlaceholder": "ابحث عن سلالة",
+    "searchPlaceholder": "ابحث عن سلالة أو منطقة...",
     "radiusLabel": "نطاق البحث",
     "radiusOption": "{{km}} كم",
     "approximateNote": "المواقع تقريبية (نحو 500 م) لحماية خصوصية المالكين.",
@@ -57,20 +56,23 @@
       },
       "sameBreedOnly": {
         "title": "نفس السلالة فقط ({{breed}})",
-        "description": "إظهار السلالات المطابقة تمامًا فقط"
+        "description": "السلالة المطابقة تمامًا فقط"
       },
       "verifiedOnly": {
         "title": "الملفات الموثّقة فقط",
-        "description": "شهادة صحية أو أوراق نسب راجعها المشرف"
+        "description": "وثائق بيطرية راجعها المشرف"
       },
       "vaccinatedOnly": {
         "title": "التطعيمات محدّثة",
-        "description": "تطعيمات سنوية حديثة يقرّ بها المالك"
+        "description": "جرعات سنوية معززة بإقرار المالك"
       },
       "pedigreeOnly": {
-        "title": "نسب مسجّل",
-        "description": "يتضمن رقم تسجيل محفوظًا"
-      }
+        "title": "مسجّل في KCI / شجرة النسب",
+        "description": "يتضمن رقم التسجيل"
+      },
+      "showResults": "عرض {{count}} حيوان متوافق",
+      "withinKm": "ضمن {{km}} كم",
+      "studFee": "رسوم التزاوج"
     },
     "savedFilter": "المحفوظة ({{count}})",
     "view": {
@@ -80,7 +82,26 @@
     "map": {
       "label": "خريطة تعرض {{count}} حيوانًا بالقرب منك",
       "radiusCaption": "ضمن {{km}} كم"
-    }
+    },
+    "subtitleNear": "{{species}} متوافقة بالقرب من {{place}}، مطابقة حسب النوع والجنس المقابل.",
+    "speciesPlural": {
+      "dog": "كلاب",
+      "cat": "قطط",
+      "bird": "طيور",
+      "rabbit": "أرانب",
+      "horse": "خيول",
+      "other": "حيوانات أليفة"
+    },
+    "resultCount": "{{count}} حيوان متوافق",
+    "privacyZone": "منطقة خصوصية ~500 م",
+    "viewProfile": "عرض الملف",
+    "quick": {
+      "verified": "موثّق",
+      "vaccinated": "مُلقّح",
+      "sameBreed": "نفس السلالة",
+      "saved": "المحفوظة"
+    },
+    "resetFilters": "إعادة ضبط الفلاتر"
   },
   "pets": {
     "species": {
@@ -135,18 +156,35 @@
     "hiddenListing": "مخفي",
     "verifiedPet": "موثّق",
     "pedigreeShort": "نسب",
-    "feeAmount": "₹{{amount}}"
+    "feeAmount": "₹{{amount}}",
+    "unregistered": "غير مسجل",
+    "vaccinesNeeded": "التطعيمات مطلوبة"
   },
   "myPets": {
     "title": "حيواناتي",
     "subtitle": "إدارة الحيوانات الأليفة التي أضفتها",
     "emptyTitle": "لم تضف حيوانًا أليفًا بعد",
     "emptyMessage": "أضف ملف حيوانك الأليف لبدء البحث عن شركاء متوافقين.",
-    "addPet": "إضافة حيوان أليف"
+    "addPet": "إضافة حيوان أليف",
+    "subtitleCounts": "{{total}} حيوانات · {{available}} متاحة · {{verified}} موثقة",
+    "addPetShort": "إضافة حيوان",
+    "statusTitle": "حالة {{name}}",
+    "status": {
+      "available": "متاح",
+      "paused": "متوقف",
+      "resting": "في راحة",
+      "matched": "تمت المطابقة"
+    },
+    "editProfile": "تعديل الملف",
+    "vetDocVerified": "مستند الطبيب موثق",
+    "docUploaded": "تم رفع المستند",
+    "addVetDoc": "+ إضافة مستند طبي",
+    "matches": "التوافقات",
+    "hidden": "مخفي"
   },
   "petForm": {
-    "addTitle": "إضافة حيوان أليف",
-    "editTitle": "تعديل الحيوان الأليف",
+    "addTitle": "إضافة ملف حيوان",
+    "editTitle": "تعديل {{name}}",
     "nameLabel": "اسم الحيوان الأليف",
     "namePlaceholder": "مثال: سيمبا",
     "speciesLabel": "النوع",
@@ -157,7 +195,7 @@
     "dobPlaceholder": "سنة-شهر-يوم",
     "dobHelperText": "الصيغة: سنة-شهر-يوم",
     "vaccinationLabel": "التطعيمات محدثة",
-    "pedigreeLabel": "معتمد النسب",
+    "pedigreeLabel": "مسجل النسب / KCI",
     "registrationNumberLabel": "رقم التسجيل",
     "registrationNumberPlaceholder": "مثال: KCI118823",
     "descriptionLabel": "نبذة عن الحيوان الأليف",
@@ -182,10 +220,10 @@
     "litterRefLabel": "مرجع الفقس",
     "litterRefPlaceholder": "اختياري",
     "litterRefHelp": "تظهر الحيوانات ذات المرجع نفسه تحذيرًا من القرابة.",
-    "certificateLabel": "وثيقة صحية أو نسب",
-    "certificateHelp": "خاصة. يراها أنت وPetMate فقط. تُستخدم لمراجعة شارة التوثيق.",
-    "certificateAdd": "اختر صورة للوثيقة",
-    "certificateReplace": "استبدال صورة الوثيقة",
+    "certificateLabel": "رفع الشهادة البيطرية",
+    "certificateHelp": "تُستخدم لمراجعة شارة التوثيق. لا يراها سواك وPetMate إلا إذا شاركتها.",
+    "certificateAdd": "اختيار",
+    "certificateReplace": "استبدال",
     "certificateSelected": "تم اختيار الوثيقة. ستُرفع عند الحفظ.",
     "certificateUploadFailed": "تم حفظ الحيوان، لكن فشل رفع الوثيقة. حاول مرة أخرى من التعديل.",
     "locationLabel": "الموقع",
@@ -205,7 +243,20 @@
     "addressNotFound": "تعذر العثور على هذا العنوان. تحقق من المدينة والولاية والرمز البريدي، أو استخدم موقعك الحالي.",
     "breedSelectPlaceholder": "اختر السلالة",
     "breedOther": "أخرى (أدخل السلالة)",
-    "breedCustomLabel": "أدخل السلالة"
+    "breedCustomLabel": "أدخل السلالة",
+    "ageOk": "يستوفي الحد الأدنى لعمر التزاوج ({{months}}+ شهرًا).",
+    "ageTooYoung": "أقل من الحد الأدنى لعمر التزاوج ({{months}} شهرًا).",
+    "ageLabel": "العمر: {{years}} س {{months}} ش",
+    "deleteAction": "حذف الحيوان",
+    "deleteTitle": "حذف {{name}}؟",
+    "deleteMessage": "سيؤدي هذا إلى حذف الملف وطلبات التوافق الخاصة به وأي تقييمات عليها. لا يمكن التراجع.",
+    "deleteSuccess": "تم حذف ملف الحيوان",
+    "weightLabel": "الوزن (كغ)",
+    "weightPlaceholder": "مثال: 21",
+    "coatLabel": "لون الفراء",
+    "coatPlaceholder": "مثال: بني فاتح وأبيض",
+    "shareCertificateLabel": "السماح للمالكين الآخرين بعرض هذا المستند",
+    "shareCertificateHelp": "قد يظهر فيه اسمك أو عنوانك."
   },
   "profile": {
     "title": "الملف الشخصي",
@@ -217,7 +268,7 @@
     "phoneLabel": "الهاتف",
     "petsListedLabel": "الحيوانات المُدرَجة",
     "viewMyPetsAction": "عرض حيواناتي",
-    "editTitle": "بياناتك",
+    "editTitle": "تعديل الملف",
     "nameLabel": "الاسم",
     "cityLabel": "المدينة",
     "phonePlaceholder": "+919876543210",
@@ -246,19 +297,42 @@
       "title": "آخر التقييمات",
       "empty": "لا توجد تقييمات بعد.",
       "anonymous": "مالك"
-    }
+    },
+    "subtitle": "هوية المالك ودرجة الثقة وإعدادات الخصوصية.",
+    "editAction": "تعديل",
+    "trustTitle": "الثقة والتفضيلات",
+    "phoneNotSet": "لم تتم إضافة هاتف",
+    "ownerDocs": "مستندات المالك والصحة",
+    "discoveryArea": "منطقة الاكتشاف",
+    "discoveryAreaHint": "منطقة خصوصية ~500 م",
+    "savedShortlist": "القائمة المحفوظة",
+    "savedShortlistHint": "حيوانات حفظتها من الاكتشاف",
+    "statsReviews": "{{count}} تقييمات",
+    "statsVerified": "{{count}} موثقة",
+    "statsMatches": "التوافقات",
+    "verifiedOwnerShort": "مالك موثق",
+    "activeStatus": "نشط",
+    "ownerDocsHint": "ملفات حيوانات موثقة: {{count}}",
+    "savedCount_one": "حيوان محفوظ من الاستكشاف: {{count}}",
+    "savedCount_other": "حيوانات محفوظة من الاستكشاف: {{count}}",
+    "saveAction": "حفظ الملف",
+    "neighborhoodLabel": "الحي",
+    "bioLabel": "نبذة عنك",
+    "bioPlaceholder": "حيواناتك الأليفة وكيف تفضل ترتيب اللقاءات",
+    "alertsTitle": "تنبيهات طلبات المطابقة",
+    "alertsHint": "إشعارات للدعوات الجديدة"
   },
   "requests": {
     "title": "الطلبات",
-    "subtitle": "طلبات التزاوج التي استلمتها وأرسلتها.",
+    "subtitle": "دعوات التوافق التي استلمتها وأرسلتها.",
     "tabs": {
       "inbox": "الواردة",
       "sent": "المُرسَلة"
     },
-    "emptyInboxTitle": "لا توجد طلبات بعد",
-    "emptyInboxMessage": "ستظهر هنا طلبات الملاك المهتمين.",
-    "emptySentTitle": "لم ترسل أي طلبات بعد",
-    "emptySentMessage": "تصفح صفحة الاكتشاف للعثور على حيوان متوافق وأرسل طلبًا.",
+    "emptyInboxTitle": "لا توجد طلبات واردة بعد",
+    "emptyInboxMessage": "ستظهر دعوات التوافق هنا عندما يتواصل الملاك.",
+    "emptySentTitle": "لا توجد طلبات مرسلة بعد",
+    "emptySentMessage": "ستظهر دعوات التوافق هنا عندما يتواصل الملاك.",
     "status": {
       "new": "جديد",
       "accepted": "مقبول",
@@ -266,7 +340,7 @@
       "completed": "مكتمل",
       "cancelled": "ملغى"
     },
-    "acceptAction": "قبول",
+    "acceptAction": "قبول الطلب",
     "declineAction": "رفض",
     "completeAction": "وضع علامة مكتمل",
     "phoneRevealedLabel": "للتواصل: {{phone}}",
@@ -285,7 +359,16 @@
     "fromYourPet": "من {{pet}} الخاص بك",
     "sentOn": "أُرسل {{date}}",
     "ownedBy": "(يملكه {{name}})",
-    "relativeWarning": "قد يكون هذان الحيوانان من الأقارب (المرجع نفسه). تحقق قبل اللقاء."
+    "relativeWarning": "قد يكون هذان الحيوانان من الأقارب (المرجع نفسه). تحقق قبل اللقاء.",
+    "privacyNote": "تبقى أرقام الهواتف مخفية حتى يتم قبول طلب التوافق.",
+    "proposed": "الموعد المقترح {{date}}",
+    "contactUnlocked": "تم فتح التواصل المباشر",
+    "copyNumber": "نسخ الرقم",
+    "copied": "تم نسخ رقم الهاتف!",
+    "agoMinutes": "قبل {{value}} د",
+    "agoHours": "قبل {{value}} س",
+    "agoDays": "قبل {{value}} ي",
+    "justNow": "الآن"
   },
   "petDetail": {
     "title": "ملف الحيوان",
@@ -300,10 +383,10 @@
     "sendRequestTitle": "إرسال طلب تزاوج",
     "sendFromLabel": "الإرسال من",
     "messageLabel": "الرسالة",
-    "messagePlaceholder": "عرّف بحيوانك الأليف وما تأمل في ترتيبه.",
-    "proposedDateLabel": "التاريخ المقترح (اختياري)",
+    "messagePlaceholder": "مرحبًا {{name}}، يسعدني مشاركة السجلات البيطرية أولًا...",
+    "proposedDateLabel": "تاريخ اللقاء المفضل",
     "proposedDatePlaceholder": "سنة-شهر-يوم",
-    "sendRequestSubmit": "إرسال الطلب",
+    "sendRequestSubmit": "إرسال طلب التوافق",
     "requestSentSuccess": "تم إرسال طلب التزاوج.",
     "report": {
       "menuLabel": "الإبلاغ عن هذا الملف",
@@ -324,9 +407,42 @@
     "approximate": "تقريبي",
     "lastVetCheckup": "آخر فحص بيطري",
     "hipScore": "درجة الورك",
-    "requestFor": "طلب بخصوص {{name}}",
-    "messageTo": "رسالة إلى {{name}}",
-    "sendRequestAction": "إرسال طلب مطابقة"
+    "requestFor": "طلب توافق مع {{name}}",
+    "messageTo": "ملاحظة إلى {{name}}",
+    "sendRequestAction": "إرسال طلب مطابقة",
+    "matchingFor": "المطابقة مع {{name}}",
+    "requestMatchFor": "اطلب مطابقة لـ {{name}}",
+    "docsVerified": "الوثائق موثقة",
+    "awayKm": "على بعد {{distance}} كم",
+    "stats": {
+      "age": "العمر",
+      "terms": "الشروط",
+      "registry": "السجل",
+      "notRegistered": "غير مسجّل",
+      "weight": "الوزن",
+      "coat": "لون الفراء"
+    },
+    "temperamentTitle": "الطباع وملاحظات",
+    "healthDisclosure": "الإفصاح الصحي والتطعيمات",
+    "vaccinationsLabel": "التطعيمات",
+    "vaccinationClaimed": "محدّثة",
+    "screeningLabel": "نتيجة الفحص",
+    "ageEligibilityLabel": "الأهلية العمرية",
+    "eligibleValue": "مؤهل ({{age}})",
+    "notEligibleValue": "غير مؤهل ({{age}})",
+    "verifiedOwner": "مالك موثق",
+    "ratingShort": "{{average}} ({{count}})",
+    "reportAction": "الإبلاغ عن هذا الملف",
+    "phoneSharedIf": "لن تتم مشاركة رقم الهاتف إلا إذا قبل {{name}}",
+    "notRelated": "أؤكد أن {{mine}} و{{theirs}} لا يشتركان في والدين معروفين أو في نفس البطن.",
+    "offering": "تقدّم {{name}}",
+    "weightValue": "{{weight}} كغ",
+    "previewDoc": "معاينة المستند",
+    "hideDoc": "إخفاء المستند",
+    "certificateLabel": "الشهادة البيطرية",
+    "certificateReviewed": "راجعه فريق التحقق في PetMate.",
+    "certificateNotReviewed": "رفعه المالك ولم يراجعه PetMate بعد.",
+    "certificateLoadFailed": "تعذر تحميل المستند."
   },
   "errorBoundary": {
     "title": "حدث خطأ ما",
@@ -383,7 +499,11 @@
     "addressLineRequired": "يرجى إدخال العنوان الكامل",
     "addressLineMax": "يجب ألا يتجاوز العنوان 200 حرف",
     "stateMax": "يجب ألا تتجاوز الولاية 60 حرفًا",
-    "pincodeInvalid": "أدخل رمزًا بريديًا صحيحًا من 6 أرقام"
+    "pincodeInvalid": "أدخل رمزًا بريديًا صحيحًا من 6 أرقام",
+    "weightInvalid": "أدخل الوزن بالكيلوغرام",
+    "coatTooLong": "يجب ألا يتجاوز 40 حرفًا",
+    "neighborhoodTooLong": "يجب ألا يتجاوز 80 حرفًا",
+    "bioTooLong": "يجب ألا يتجاوز 300 حرف"
   },
   "auth": {
     "brandName": "PetMate",
@@ -398,6 +518,8 @@
     "emptyTitle": "لا توجد حيوانات محفوظة بعد",
     "emptyMessage": "اضغط على القلب في أي حيوان لحفظه هنا.",
     "add": "حفظ الحيوان",
-    "remove": "إزالة من المحفوظات"
+    "remove": "إزالة من المحفوظات",
+    "addedToast": "تمت الإضافة إلى المفضلة",
+    "removedToast": "تمت الإزالة من المفضلة"
   }
 }

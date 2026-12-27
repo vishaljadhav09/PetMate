@@ -7,7 +7,7 @@ import type { CheckboxProps } from './Checkbox.types';
 
 const ICON_SIZES: Record<string, number> = {
   sm: 12,
-  md: 16,
+  md: 11,
   lg: 20,
 };
 

@@ -6,7 +6,7 @@ export const PIN_SIZE_SELECTED = hs(42);
 
 export const styles = StyleSheet.create((theme) => ({
   canvas: {
-    height: vs(300),
+    height: { xs: vs(300), md: vs(380) },
     width: '100%',
     borderRadius: hs(16),
     overflow: 'hidden' as const,

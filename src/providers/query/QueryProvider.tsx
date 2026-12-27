@@ -5,6 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { toast } from '@/utils/toast';
 import { mmkvPersister } from './mmkvPersister';
 
+/** Change when a cached shape changes, so rows saved by an older build are thrown away. */
+const CACHE_VERSION = 'profile-pet-details';
+
 interface QueryProviderProps {
   children: React.ReactNode;
 }
@@ -46,7 +49,10 @@ export function QueryProvider({ children }: QueryProviderProps) {
   );
 
   return (
-    <PersistQueryClientProvider client={queryClient} persistOptions={{ persister: mmkvPersister }}>
+    <PersistQueryClientProvider
+      client={queryClient}
+      persistOptions={{ persister: mmkvPersister, buster: CACHE_VERSION }}
+    >
       {children}
     </PersistQueryClientProvider>
   );

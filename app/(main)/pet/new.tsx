@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ScreenContainer, ScreenHeader } from '@/common/components';
+import { SheetFrame } from '@/common/components';
 import { PetForm } from '@/features/pets/components/PetForm';
 
 export default function AddPetScreen() {
@@ -8,9 +8,12 @@ export default function AddPetScreen() {
   const router = useRouter();
 
   return (
-    <ScreenContainer scrollable edges={['top', 'bottom']}>
-      <ScreenHeader title={t('petForm.addTitle')} onBack={() => router.back()} />
-      <PetForm mode="create" onSuccess={() => router.back()} />
-    </ScreenContainer>
+    <PetForm mode="create" onSuccess={() => router.back()}>
+      {(body, footer) => (
+        <SheetFrame onDismiss={() => router.back()} title={t('petForm.addTitle')} footer={footer}>
+          {body}
+        </SheetFrame>
+      )}
+    </PetForm>
   );
 }

@@ -1,7 +1,14 @@
 import type { PressableProps } from 'react-native';
 
 /** Visual style variant for the Button component. */
-export type ButtonVariant = 'primary' | 'accept' | 'decline' | 'secondary' | 'outline' | 'ghost';
+export type ButtonVariant =
+  | 'primary'
+  | 'accept'
+  | 'decline'
+  | 'secondary'
+  | 'outline'
+  | 'ghost'
+  | 'neutral';
 
 /** Size options for the Button component. */
 export type ButtonSize = 'sm' | 'md' | 'lg';

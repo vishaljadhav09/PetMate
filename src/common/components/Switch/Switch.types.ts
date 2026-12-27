@@ -14,4 +14,6 @@ export interface SwitchProps {
   label?: string;
   /** Optional smaller line of explanation under the label. */
   description?: string;
+  /** Smaller label, for dense form groups. */
+  compact?: boolean;
 }

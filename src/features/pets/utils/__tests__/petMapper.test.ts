@@ -19,6 +19,9 @@ const row: Tables<'pets'> = {
   last_vet_checkup: null,
   hip_score: null,
   certificate_url: null,
+  certificate_shared: false,
+  weight_kg: null,
+  coat_color: null,
   litter_ref: null,
   owner_attests_breeding_ready: true,
   breeding_status: 'available',
@@ -48,7 +51,9 @@ describe('mapPetRow', () => {
   });
 
   it('treats any status other than available as not open to matching', () => {
-    expect(mapPetRow({ ...row, breeding_status: 'resting' }).availableForMatching).toBe(false);
+    const pet = mapPetRow({ ...row, breeding_status: 'resting' });
+    expect(pet.breedingStatus).toBe('resting');
+    expect(pet.availableForMatching).toBe(false);
   });
 });
 
@@ -66,7 +71,8 @@ describe('toPetInsert', () => {
     city: 'Pune',
     photos: [],
     ownerAttestsBreedingReady: true,
-    availableForMatching: true,
+    breedingStatus: 'available',
+    certificateShared: false,
     location: { lat: 18.52, lng: 73.85 },
   };
 
@@ -87,6 +93,22 @@ describe('toPetInsert', () => {
 describe('toPetUpdate', () => {
   it('only includes fields that were provided', () => {
     expect(toPetUpdate({ name: 'New' })).toEqual({ pet_name: 'New' });
+  });
+
+  it('writes status, weight, coat and certificate sharing', () => {
+    expect(
+      toPetUpdate({
+        breedingStatus: 'matched',
+        weightKg: 21.5,
+        coatColor: 'Fawn',
+        certificateShared: true,
+      })
+    ).toEqual({
+      breeding_status: 'matched',
+      weight_kg: 21.5,
+      coat_color: 'Fawn',
+      certificate_shared: true,
+    });
   });
 
   it('clears optional fields when explicitly set to undefined', () => {

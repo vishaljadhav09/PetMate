@@ -29,7 +29,7 @@ export function Card({
 
   if (pressable && onPress) {
     return (
-      <PressableCard onPress={onPress} style={style} {...rest}>
+      <PressableCard variant={variant} onPress={onPress} style={style} {...rest}>
         {children}
       </PressableCard>
     );
@@ -43,16 +43,20 @@ export function Card({
 }
 
 function PressableCard({
+  variant,
   onPress,
   children,
   style,
   ...rest
 }: {
+  variant: NonNullable<CardProps['variant']>;
   onPress: () => void;
   children: React.ReactNode;
   style?: CardProps['style'];
 } & Omit<CardProps, 'variant' | 'pressable' | 'onPress' | 'children'>) {
   const { animatedStyle, onPressIn, onPressOut } = useAnimatedPress({ scale: 0.98 });
+  // Variants are scoped to the component that applies them, so apply again here.
+  styles.useVariants({ variant });
 
   return (
     <Animated.View style={animatedStyle}>

@@ -2,9 +2,9 @@ import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
 import {
   Button,
-  Chip,
   EmptyState,
   Input,
   Loading,
@@ -12,14 +12,14 @@ import {
   ResponsiveList,
   ScreenContainer,
   ScreenHeader,
-  SearchBar,
-  SegmentedControl,
-  Select,
   Text,
 } from '@/common/components';
+import { DiscoverSearchRow } from '@/features/pets/components/DiscoverSearchRow';
 import { DiscoveryMap } from '@/features/pets/components/DiscoveryMap';
 import { FilterSheet } from '@/features/pets/components/FilterSheet';
+import { MatchingForPicker } from '@/features/pets/components/MatchingForPicker';
 import { PetCard } from '@/features/pets/components/PetCard';
+import { QuickFilterBar } from '@/features/pets/components/QuickFilterBar';
 import { useFavoritePetIds } from '@/features/pets/hooks/useFavorites';
 import { useMyPets, useNearbyPets, useOwnerRatings } from '@/features/pets/hooks/usePets';
 import { isBreedingEligible } from '@/features/pets/utils/breedingEligibility';
@@ -32,25 +32,36 @@ import type { DiscoverFilters } from '@/features/pets/utils/discoverFilters';
 import { useMyProfile } from '@/features/profile/hooks/useProfile';
 import { useCurrentLocation } from '@/hooks/useCurrentLocation';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useScreenDimensions } from '@/hooks/useScreenDimensions';
+import { hs, rf, vs } from '@/theme/metrics';
 
-type ViewMode = 'list' | 'map';
+type QuickToggleKey = 'verifiedOnly' | 'vaccinatedOnly' | 'sameBreedOnly';
+
+const FILTER_PREVIEW_DELAY_MS = 350;
+
+/** Below this window height (landscape phones) the filters scroll with the list instead of pinning. */
+const COMPACT_HEIGHT = 520;
 
 export default function DiscoverTab() {
   const { t } = useTranslation();
   const router = useRouter();
+  const { height: windowHeight } = useScreenDimensions();
+  const isCompact = windowHeight < COMPACT_HEIGHT;
   const { data: myPets, isLoading: isMyPetsLoading } = useMyPets();
   const location = useCurrentLocation();
   const { data: myProfile } = useMyProfile();
   const [matchingForPetId, setMatchingForPetId] = useState<string | undefined>(undefined);
   const [breedQuery, setBreedQuery] = useState('');
   const [filters, setFilters] = useState<DiscoverFilters>(DEFAULT_DISCOVER_FILTERS);
+  const [draftFilters, setDraftFilters] = useState<DiscoverFilters>(DEFAULT_DISCOVER_FILTERS);
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
   const [savedOnly, setSavedOnly] = useState(false);
-  const [viewMode, setViewMode] = useState<ViewMode>('list');
+  const [mapOpen, setMapOpen] = useState(false);
   const [mapSelectedId, setMapSelectedId] = useState<string | undefined>(undefined);
   const { data: savedIds } = useFavoritePetIds();
   const [cityQuery, setCityQuery] = useState('');
   const debouncedBreed = useDebouncedValue(breedQuery);
+  const debouncedDraft = useDebouncedValue(draftFilters, FILTER_PREVIEW_DELAY_MS);
 
   const { request: requestLocation } = location;
   useEffect(() => {
@@ -70,19 +81,22 @@ export default function DiscoverTab() {
   const origin =
     location.coordinates ?? (deviceLocationSettled ? myProfile?.homeLocation : undefined);
 
-  const nearby = useNearbyPets(
+  const searchArgs = (searchFilters: DiscoverFilters) =>
     origin && matchingForPet
       ? {
           lat: origin.lat,
           lng: origin.lng,
-          radiusKm: filters.radiusKm,
+          radiusKm: searchFilters.radiusKm,
           myPetId: matchingForPet.id,
           breed: debouncedBreed,
-          verifiedOnly: filters.verifiedOnly,
-          vaccinatedOnly: filters.vaccinatedOnly,
+          verifiedOnly: searchFilters.verifiedOnly,
+          vaccinatedOnly: searchFilters.vaccinatedOnly,
         }
-      : undefined
-  );
+      : undefined;
+
+  const nearby = useNearbyPets(searchArgs(filters));
+  // While the filter sheet is open, run the draft filters too so its button can show the count.
+  const draftNearby = useNearbyPets(isFilterSheetOpen ? searchArgs(debouncedDraft) : undefined);
 
   const nearbyPets = useMemo(() => nearby.data?.pages.flat() ?? [], [nearby.data]);
   const ownerRatings = useOwnerRatings(
@@ -98,10 +112,27 @@ export default function DiscoverTab() {
       }),
     [nearbyPets, filters, matchingBreed, ownerRatings, savedOnly, savedIds]
   );
+
+  const draftResultCount = useMemo(() => {
+    if (!draftNearby.data || draftFilters !== debouncedDraft) return undefined;
+    return applyDiscoverFilters(draftNearby.data.pages.flat(), debouncedDraft, {
+      myBreed: matchingBreed,
+      ownerRatings: {},
+      savedIds: savedOnly ? (savedIds ?? []) : undefined,
+    }).length;
+  }, [draftNearby.data, draftFilters, debouncedDraft, matchingBreed, savedOnly, savedIds]);
+
   const activeFilterCount = countActiveFilters(filters);
   const mapSelectedPet = results.find((pet) => pet.id === mapSelectedId) ?? results[0];
 
-  const header = <ScreenHeader title={t('discover.title')} subtitle={t('discover.subtitle')} />;
+  const subtitle =
+    myProfile?.city && matchingForPet
+      ? t('discover.subtitleNear', {
+          place: myProfile.city,
+          species: t(`discover.speciesPlural.${matchingForPet.species}`),
+        })
+      : t('discover.subtitle');
+  const header = <ScreenHeader title={t('discover.title')} subtitle={subtitle} divider={false} />;
 
   if (isMyPetsLoading) {
     return (
@@ -117,7 +148,6 @@ export default function DiscoverTab() {
       <ScreenContainer contentWidth="wide" edges={[]}>
         {header}
         <EmptyState
-          glyph="🐕"
           title={t('discover.noEligiblePetsTitle')}
           message={t('discover.noEligiblePetsMessage')}
           actionLabel={t('myPets.addPet')}
@@ -132,7 +162,7 @@ export default function DiscoverTab() {
     return (
       <ScreenContainer contentWidth="wide" edges={[]}>
         {header}
-        <View className="gap-3">
+        <View style={styles.locationForm}>
           <Notice
             tone="warning"
             message={
@@ -166,76 +196,65 @@ export default function DiscoverTab() {
 
   const isLoading = nearby.isLoading || location.status === 'loading';
 
-  const listHeader = (
+  function openPet(petId: string) {
+    router.push({
+      pathname: '/pet/[id]',
+      params: { id: petId, senderPetId: matchingForPet?.id },
+    });
+  }
+
+  function toggleQuickFilter(key: QuickToggleKey) {
+    setFilters((current) => ({ ...current, [key]: !current[key] }));
+  }
+
+  // Stays put while the result cards scroll underneath it.
+  const fixedHeader = (
     <View>
       {header}
 
-      <View className="gap-3 pb-3.5">
-        <Select
-          label={t('discover.matchingForLabel')}
-          value={matchingForPet.id}
-          onChange={setMatchingForPetId}
-          options={eligibleOwnPets.map((pet) => ({
-            label: `${pet.name} — ${pet.breed} (${t(`pets.gender.${pet.gender}`)})`,
-            value: pet.id,
-          }))}
+      <View style={styles.controls}>
+        <MatchingForPicker
+          pets={eligibleOwnPets}
+          selectedId={matchingForPet.id}
+          onSelect={setMatchingForPetId}
         />
-
-        <SearchBar
-          value={breedQuery}
-          onChangeText={setBreedQuery}
-          placeholder={t('discover.searchPlaceholder')}
+        <DiscoverSearchRow
+          query={breedQuery}
+          onChangeQuery={setBreedQuery}
+          activeFilterCount={activeFilterCount}
+          onOpenFilters={() => setIsFilterSheetOpen(true)}
         />
-
-        <View className="flex-row items-center gap-2">
-          <View className="flex-1 flex-row flex-wrap items-center gap-2">
-            <Chip
-              label={
-                activeFilterCount > 0
-                  ? t('discover.filters.buttonWithCount', { count: activeFilterCount })
-                  : t('discover.filters.button')
-              }
-              selected={activeFilterCount > 0}
-              onPress={() => setIsFilterSheetOpen(true)}
-            />
-            <Chip
-              label={t('discover.savedFilter', { count: savedIds?.length ?? 0 })}
-              selected={savedOnly}
-              onPress={() => setSavedOnly((current) => !current)}
-            />
-          </View>
-          <View className="w-28">
-            <SegmentedControl
-              size="sm"
-              value={viewMode}
-              onChange={(next) => setViewMode(next as ViewMode)}
-              options={[
-                { label: t('discover.view.list'), value: 'list' },
-                { label: t('discover.view.map'), value: 'map' },
-              ]}
-            />
-          </View>
-        </View>
+        <QuickFilterBar
+          filters={filters}
+          savedOnly={savedOnly}
+          mapOpen={mapOpen}
+          onToggle={toggleQuickFilter}
+          onToggleSaved={() => setSavedOnly((current) => !current)}
+          onToggleMap={() => setMapOpen((current) => !current)}
+          onOpenFilters={() => setIsFilterSheetOpen(true)}
+        />
       </View>
 
-      <Text variant="caption" color="muted" className="pb-3">
-        {t('discover.approximateNote')}
-      </Text>
-
       {nearby.isError && (
-        <View className="pb-3">
+        <View style={styles.errorNotice}>
           <Notice tone="error" message={t('errors.generic')} />
         </View>
       )}
 
-      {!isLoading && results.length > 0 && (
-        <Text variant="bodySmall" color="secondary" className="pb-3">
-          {t('discover.resultCount', { count: results.length })}
-        </Text>
-      )}
+      <View style={styles.countRow}>
+        {!isLoading && (
+          <Text style={styles.count}>{t('discover.resultCount', { count: results.length })}</Text>
+        )}
+        <Text style={styles.privacy}>{t('discover.privacyZone')}</Text>
+      </View>
+    </View>
+  );
 
-      {viewMode === 'map' && origin && !isLoading && results.length > 0 && (
-        <View className="gap-3 pb-3">
+  const listHeader = (
+    <View style={styles.listTop}>
+      {isCompact && fixedHeader}
+      {mapOpen && origin && !isLoading && results.length > 0 && (
+        <View style={styles.map}>
           <DiscoveryMap
             pets={results}
             origin={origin}
@@ -251,20 +270,21 @@ export default function DiscoverTab() {
     </View>
   );
 
-  const emptyState = (
-    <EmptyState glyph="🔍" title={t('discover.emptyTitle')} message={t('discover.emptyMessage')} />
+  const showMapInstead = mapOpen && results.length > 0;
+  let emptyComponent = (
+    <EmptyState
+      title={t('discover.emptyTitle')}
+      message={t('discover.emptyMessage')}
+      actionLabel={t('discover.resetFilters')}
+      onAction={() => {
+        setFilters(DEFAULT_DISCOVER_FILTERS);
+        setSavedOnly(false);
+        setBreedQuery('');
+      }}
+    />
   );
-  const showMapInstead = viewMode === 'map' && results.length > 0;
-  let emptyComponent = emptyState;
   if (isLoading) emptyComponent = <Loading />;
   else if (showMapInstead) emptyComponent = <View />;
-
-  function openPet(petId: string) {
-    router.push({
-      pathname: '/pet/[id]',
-      params: { id: petId, senderPetId: matchingForPet.id },
-    });
-  }
 
   return (
     <ScreenContainer contentWidth="wide" edges={[]}>
@@ -272,14 +292,17 @@ export default function DiscoverTab() {
         visible={isFilterSheetOpen}
         filters={filters}
         myBreed={matchingForPet.breed}
+        resultCount={draftResultCount}
+        onDraftChange={setDraftFilters}
         onApply={(next) => {
           setFilters(next);
           setIsFilterSheetOpen(false);
         }}
         onDismiss={() => setIsFilterSheetOpen(false)}
       />
+      {!isCompact && fixedHeader}
       <ResponsiveList
-        data={isLoading || viewMode === 'map' ? [] : results}
+        data={isLoading || mapOpen ? [] : results}
         keyExtractor={(pet) => pet.id}
         headerComponent={listHeader}
         renderItem={(pet) => <PetCard pet={pet} onPress={() => openPet(pet.id)} />}
@@ -292,3 +315,41 @@ export default function DiscoverTab() {
     </ScreenContainer>
   );
 }
+
+const styles = StyleSheet.create((theme) => ({
+  listTop: {
+    paddingTop: vs(10),
+  },
+  locationForm: {
+    gap: vs(12),
+  },
+  controls: {
+    gap: vs(12),
+    paddingBottom: vs(4),
+  },
+  errorNotice: {
+    paddingBottom: vs(12),
+  },
+  countRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: vs(8),
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border.subtle,
+    gap: hs(8),
+  },
+  count: {
+    fontFamily: theme.fonts.semiBold,
+    fontSize: rf(12),
+    color: theme.colors.text.primary,
+  },
+  privacy: {
+    fontSize: rf(11),
+    color: theme.colors.text.subtle,
+  },
+  map: {
+    gap: vs(12),
+    paddingBottom: vs(12),
+  },
+}));

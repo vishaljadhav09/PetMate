@@ -7,7 +7,7 @@ export const styles = StyleSheet.create((theme) => ({
     fontFamily: theme.fonts.regular,
     variants: {
       variant: {
-        // Headings use the display serif (Fraunces); the rest use Work Sans.
+        // Headings use the display serif (Fraunces); the rest use Plus Jakarta Sans.
         // Sizes follow the prototype: h1 is its screen title, h2 the pet-detail name.
         h1: {
           fontFamily: theme.fonts.display,
@@ -52,7 +52,7 @@ export const styles = StyleSheet.create((theme) => ({
           letterSpacing: hs(1),
         },
       },
-      // Applies a Work Sans weight. Not meant for h1-h3, which keep the display font.
+      // Applies a Plus Jakarta Sans weight. Not meant for h1-h3, which keep the display font.
       weight: {
         regular: { fontFamily: theme.fonts.regular },
         medium: { fontFamily: theme.fonts.medium },

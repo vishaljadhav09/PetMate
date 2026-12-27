@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Clipboard, View } from 'react-native';
 import Toast from 'react-native-toast-message';
-import { Button, Card, Notice, Tag, Text } from '@/common/components';
-import type { TagTone } from '@/common/components';
+import { Button, Card, Icon, Notice, PressableSurface, Text } from '@/common/components';
 import { useAuthStore } from '@/providers/auth/authStore';
+import { hs } from '@/theme/metrics';
+import { formatDay } from '@/utils/formatDate';
 import { friendlyError } from '@/utils/friendlyError';
+import { timeAgo } from '@/utils/timeAgo';
 import {
   useCancelMatchRequest,
   useCompleteMatchRequest,
@@ -14,7 +16,8 @@ import {
 } from '../../hooks/useMatchRequests';
 import { usePet, usePetOwner } from '../../hooks/usePets';
 import { useRatingsForMatchRequest } from '../../hooks/useRatings';
-import type { MatchRequest, MatchRequestStatus } from '../../types';
+import type { MatchRequest } from '../../types';
+import { PetAvatar } from '../PetAvatar';
 import { RateOwnerDialog } from '../RateOwnerDialog';
 import { styles } from './RequestCard.styles';
 
@@ -23,16 +26,8 @@ export interface RequestCardProps {
   direction: 'inbox' | 'sent';
 }
 
-const STATUS_TONES: Record<MatchRequestStatus, TagTone> = {
-  new: 'warning',
-  accepted: 'success',
-  declined: 'muted',
-  completed: 'success',
-  cancelled: 'muted',
-};
-
 export function RequestCard({ request, direction }: RequestCardProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const userId = useAuthStore((s) => s.user?.id);
   const counterpartOwnerId =
     direction === 'inbox' ? request.senderOwnerId : request.recipientOwnerId;
@@ -61,141 +56,204 @@ export function RequestCard({ request, direction }: RequestCardProps) {
 
   const counterpartName = counterpartOwner?.name ?? '';
   const counterpartFirstName = counterpartName.split(' ')[0];
-  const date = request.createdAt.slice(0, 10);
-  const subtitle =
-    direction === 'inbox'
-      ? [counterpartPet && myPet ? `${counterpartPet.name} × ${myPet.name}` : '', date]
-          .filter(Boolean)
-          .join(' · ')
-      : [
-          myPet ? t('requests.fromYourPet', { pet: myPet.name }) : '',
-          t('requests.sentOn', { date }),
-        ]
-          .filter(Boolean)
-          .join(' · ');
+  const hasRating = !!counterpartOwner && counterpartOwner.ratingCount > 0;
+  const proposed = [
+    request.proposedDate
+      ? t('requests.proposed', { date: formatDay(request.proposedDate, i18n.language) })
+      : '',
+    counterpartPet?.city ?? '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
-    <Card variant="surface">
-      <View style={styles.top}>
-        <View style={styles.heading}>
-          {direction === 'inbox' ? (
-            <Text style={styles.title}>{counterpartName}</Text>
-          ) : (
-            <Text style={styles.title}>
-              {counterpartPet?.name ?? ''}
-              <Text style={styles.titleNote}>
-                {` ${t('requests.ownedBy', { name: counterpartName })}`}
-              </Text>
+    <Card variant="surface" style={styles.card}>
+      <View style={styles.body}>
+        <View style={styles.top}>
+          <View style={styles.headerLeft}>
+            <View style={styles.pair}>
+              {counterpartPet && (
+                <PetAvatar
+                  petId={counterpartPet.id}
+                  species={counterpartPet.species}
+                  breed={counterpartPet.breed}
+                  diameter={hs(48)}
+                  photoUrl={counterpartPet.photos[0]}
+                />
+              )}
+              {myPet && (
+                <View style={styles.secondaryAvatar}>
+                  <PetAvatar
+                    petId={myPet.id}
+                    species={myPet.species}
+                    breed={myPet.breed}
+                    diameter={hs(22)}
+                    photoUrl={myPet.photos[0]}
+                  />
+                </View>
+              )}
+            </View>
+            <View style={styles.heading}>
+              <View style={styles.nameRow}>
+                <Text style={styles.ownerName} numberOfLines={1}>
+                  {counterpartName}
+                </Text>
+                {counterpartOwner?.verifiedOwner && (
+                  <Icon name="shield-checkmark-outline" size={13} variant="primary" />
+                )}
+                {hasRating && (
+                  <>
+                    <Text style={styles.dot}>·</Text>
+                    <Icon name="star" size={12} variant="accent" />
+                    <Text style={styles.rating}>{counterpartOwner.ratingAverage.toFixed(1)}</Text>
+                  </>
+                )}
+              </View>
+              {counterpartPet && myPet && (
+                <Text style={styles.pairMeta} numberOfLines={1}>
+                  {`${counterpartPet.name} → ${myPet.name} · ${counterpartPet.breed}`}
+                </Text>
+              )}
+            </View>
+          </View>
+          <View style={styles.statusBlock}>
+            <Text style={styles.statusText(request.status)}>
+              {t(`requests.status.${request.status}`)}
             </Text>
-          )}
-          <Text style={styles.subtitle}>{subtitle}</Text>
+            <Text style={styles.timeAgo}>{timeAgo(request.createdAt, t)}</Text>
+          </View>
         </View>
-        <Tag
-          label={t(`requests.status.${request.status}`)}
-          tone={STATUS_TONES[request.status]}
-          size="status"
-        />
-      </View>
 
-      {request.relativeWarning && (
-        <View style={styles.warning}>
+        {request.relativeWarning && (
           <Notice tone="warning" message={t('requests.relativeWarning')} />
-        </View>
-      )}
+        )}
 
-      {!!request.message && (
-        <View style={styles.message}>
-          <Text style={styles.messageText}>{`"${request.message}"`}</Text>
-        </View>
-      )}
+        {!!request.message && <Text style={styles.messageText}>{request.message}</Text>}
 
-      {request.status === 'new' && direction === 'inbox' && (
-        <View style={styles.actions}>
-          <View style={styles.action}>
-            <Button
-              title={t('requests.declineAction')}
-              variant="decline"
-              size="sm"
-              fullWidth
-              onPress={() => run(() => respond.mutateAsync({ id: request.id, status: 'declined' }))}
-              loading={respond.isPending}
-            />
+        {!!proposed && (
+          <View style={styles.dateRow}>
+            <Icon name="calendar-outline" size={13} variant="secondary" />
+            <Text style={styles.dateText}>{proposed}</Text>
           </View>
-          <View style={styles.action}>
-            <Button
-              title={t('requests.acceptAction')}
-              variant="accept"
-              size="sm"
-              fullWidth
-              onPress={() => run(() => respond.mutateAsync({ id: request.id, status: 'accepted' }))}
-              loading={respond.isPending}
-            />
+        )}
+
+        {request.status === 'new' && direction === 'inbox' && (
+          <View style={styles.actions}>
+            <View style={styles.action}>
+              <Button
+                title={t('requests.declineAction')}
+                variant="neutral"
+                size="sm"
+                fullWidth
+                style={styles.actionButton}
+                onPress={() =>
+                  run(() => respond.mutateAsync({ id: request.id, status: 'declined' }))
+                }
+                loading={respond.isPending}
+              />
+            </View>
+            <View style={styles.action}>
+              <Button
+                title={t('requests.acceptAction')}
+                variant="accept"
+                leftIcon={<Icon name="checkmark" size={14} variant="inverse" />}
+                size="sm"
+                fullWidth
+                style={styles.actionButton}
+                onPress={() =>
+                  run(() => respond.mutateAsync({ id: request.id, status: 'accepted' }))
+                }
+                loading={respond.isPending}
+              />
+            </View>
           </View>
-        </View>
-      )}
+        )}
 
-      {request.status === 'new' && direction === 'sent' && (
-        <View style={styles.actions}>
-          <View style={styles.action}>
-            <Button
-              title={t('requests.cancelAction')}
-              variant="secondary"
-              size="sm"
-              fullWidth
-              onPress={() => run(() => cancel.mutateAsync(request.id))}
-              loading={cancel.isPending}
-            />
+        {request.status === 'new' && direction === 'sent' && (
+          <View style={styles.actions}>
+            <View style={styles.action}>
+              <Button
+                title={t('requests.cancelAction')}
+                variant="secondary"
+                size="sm"
+                fullWidth
+                style={styles.actionButton}
+                onPress={() => run(() => cancel.mutateAsync(request.id))}
+                loading={cancel.isPending}
+              />
+            </View>
           </View>
-        </View>
-      )}
+        )}
 
-      {isContactVisible && contact && (
-        <Text style={styles.contact}>
-          {t('requests.contactLine', { name: contact.name.split(' ')[0], phone: contact.phone })}
-        </Text>
-      )}
-
-      {request.status === 'accepted' && (
-        <View style={styles.actions}>
-          <View style={styles.action}>
-            <Button
-              title={t('requests.completeAction')}
-              variant="secondary"
-              size="sm"
-              fullWidth
-              onPress={() => run(() => complete.mutateAsync(request.id))}
-              loading={complete.isPending}
-            />
+        {isContactVisible && contact && (
+          <View style={styles.phoneUnlock}>
+            <View style={styles.phoneBlock}>
+              <Text style={styles.unlockLabel}>{t('requests.contactUnlocked')}</Text>
+              <Text style={styles.phone} selectable>
+                {contact.phone}
+              </Text>
+            </View>
+            <PressableSurface
+              onPress={() => {
+                // React Native's built-in clipboard, so no new native module (and no rebuild).
+                Clipboard.setString(contact.phone);
+                Toast.show({ type: 'success', text1: t('requests.copied') });
+              }}
+              hitSlop={6}
+              style={styles.copy}
+              accessibilityRole="button"
+              accessibilityLabel={t('requests.copyNumber')}
+            >
+              <Icon name="call-outline" size={13} variant="primary" />
+              <Text style={styles.copyText}>{t('requests.copyNumber')}</Text>
+            </PressableSurface>
           </View>
-        </View>
-      )}
+        )}
 
-      {request.status === 'completed' && !alreadyRated && counterpartOwner && (
-        <View style={styles.actions}>
-          <View style={styles.action}>
-            <Button
-              title={t('requests.rateAction', { name: counterpartFirstName })}
-              variant="secondary"
-              size="sm"
-              fullWidth
-              onPress={() => setIsRateDialogOpen(true)}
-            />
+        {request.status === 'accepted' && (
+          <View style={styles.actions}>
+            <View style={styles.action}>
+              <Button
+                title={t('requests.completeAction')}
+                variant="secondary"
+                size="sm"
+                fullWidth
+                style={styles.actionButton}
+                onPress={() => run(() => complete.mutateAsync(request.id))}
+                loading={complete.isPending}
+              />
+            </View>
           </View>
-        </View>
-      )}
+        )}
 
-      {request.status === 'completed' && alreadyRated && (
-        <Text style={styles.note}>{t('requests.rated')}</Text>
-      )}
+        {request.status === 'completed' && !alreadyRated && counterpartOwner && (
+          <View style={styles.actions}>
+            <View style={styles.action}>
+              <Button
+                title={t('requests.rateAction', { name: counterpartFirstName })}
+                variant="secondary"
+                size="sm"
+                fullWidth
+                style={styles.actionButton}
+                onPress={() => setIsRateDialogOpen(true)}
+              />
+            </View>
+          </View>
+        )}
 
-      {counterpartOwner && (
-        <RateOwnerDialog
-          visible={isRateDialogOpen}
-          onDismiss={() => setIsRateDialogOpen(false)}
-          matchRequestId={request.id}
-          ratedUserName={counterpartFirstName}
-        />
-      )}
+        {request.status === 'completed' && alreadyRated && (
+          <Text style={styles.note}>{t('requests.rated')}</Text>
+        )}
+
+        {counterpartOwner && (
+          <RateOwnerDialog
+            visible={isRateDialogOpen}
+            onDismiss={() => setIsRateDialogOpen(false)}
+            matchRequestId={request.id}
+            ratedUserName={counterpartFirstName}
+          />
+        )}
+      </View>
     </Card>
   );
 }

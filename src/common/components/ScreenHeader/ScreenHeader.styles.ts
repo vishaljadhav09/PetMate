@@ -1,26 +1,40 @@
-import { StyleSheet, type UnistylesVariants } from 'react-native-unistyles';
+import { StyleSheet } from 'react-native-unistyles';
 import { hs, rf, vs } from '@/theme/metrics';
 
 export const styles = StyleSheet.create((theme) => ({
+  // Tab heading: serif title, muted subtitle, optional action on the right, hairline underneath.
   root: {
-    paddingTop: vs(4),
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
+    gap: hs(8),
+    borderBottomColor: theme.colors.border.subtle,
     variants: {
-      hasSubtitle: {
-        true: { paddingBottom: vs(18) },
-        false: { paddingBottom: vs(10) },
+      divider: {
+        true: { paddingBottom: vs(12), borderBottomWidth: 1 },
+        false: { marginBottom: vs(12) },
+      },
+      align: {
+        center: {},
+        top: { alignItems: 'flex-start' as const },
       },
     },
   },
-  // .section-title: 22px display serif in the deep forest green.
-  title: {
-    color: theme.colors.brand.secondary,
-    marginBottom: vs(4),
+  titleBlock: {
+    flex: 1,
   },
-  // .section-sub
+  title: {
+    fontFamily: theme.fonts.display,
+    fontSize: rf(28),
+    lineHeight: rf(35),
+    letterSpacing: -0.5,
+    color: theme.colors.text.primary,
+  },
   subtitle: {
-    fontSize: rf(13.5),
-    lineHeight: rf(13.5 * 1.5),
-    color: theme.colors.text.secondary,
+    marginTop: vs(2),
+    fontSize: rf(12),
+    lineHeight: rf(16),
+    color: theme.colors.text.muted,
   },
   // Pushed screens: back button, 18px title (.modal-title) and an end slot.
   back: {
@@ -42,5 +56,3 @@ export const styles = StyleSheet.create((theme) => ({
     color: theme.colors.text.primary,
   },
 }));
-
-export type ScreenHeaderStyleVariants = UnistylesVariants<typeof styles>;

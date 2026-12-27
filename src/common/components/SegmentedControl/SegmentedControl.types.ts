@@ -11,7 +11,7 @@ export interface SegmentOption {
 }
 
 /** Available sizes for the segmented control. */
-export type SegmentedControlSize = 'sm' | 'md';
+export type SegmentedControlSize = 'md' | 'lg';
 
 /** Props for the {@link SegmentedControl} component. */
 export interface SegmentedControlProps {
@@ -23,6 +23,8 @@ export interface SegmentedControlProps {
   options: SegmentOption[];
   /** Size of the control. Defaults to `'md'`. */
   size?: SegmentedControlSize;
+  /** Track color: chip (default) or the lighter muted surface. */
+  tone?: 'chip' | 'muted';
   /** Whether the control is disabled. Defaults to `false`. */
   disabled?: boolean;
 }

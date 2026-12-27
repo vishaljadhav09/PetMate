@@ -131,15 +131,15 @@ Themed typography component. Use this instead of React Native's `Text` for all u
 
 **Props**
 
-| Prop       | Type                                                                                             | Default                     | Description                      |
-| ---------- | ------------------------------------------------------------------------------------------------ | --------------------------- | -------------------------------- |
-| `children` | `ReactNode`                                                                                      | required                    | Text content                     |
-| `variant`  | `'h1' \| 'h2' \| 'h3' \| 'title' \| 'body' \| 'bodySmall' \| 'caption' \| 'label' \| 'overline'` | `'body'`                    | Typography scale                 |
-| `weight`   | `'regular' \| 'medium' \| 'semibold' \| 'bold'`                                                  | Variant default             | Work Sans weight (not for h1–h3) |
-| `color`    | `string`                                                                                         | `theme.colors.text.primary` | Text color (use theme token)     |
-| `align`    | `'left' \| 'center' \| 'right'`                                                                  | `'left'`                    | Text alignment                   |
-| `style`    | `StyleProp<TextStyle>`                                                                           | `undefined`                 | Additional styles                |
-| `...rest`  | `TextProps`                                                                                      | -                           | All RN TextProps forwarded       |
+| Prop       | Type                                                                                             | Default                     | Description                              |
+| ---------- | ------------------------------------------------------------------------------------------------ | --------------------------- | ---------------------------------------- |
+| `children` | `ReactNode`                                                                                      | required                    | Text content                             |
+| `variant`  | `'h1' \| 'h2' \| 'h3' \| 'title' \| 'body' \| 'bodySmall' \| 'caption' \| 'label' \| 'overline'` | `'body'`                    | Typography scale                         |
+| `weight`   | `'regular' \| 'medium' \| 'semibold' \| 'bold'`                                                  | Variant default             | Plus Jakarta Sans weight (not for h1–h3) |
+| `color`    | `string`                                                                                         | `theme.colors.text.primary` | Text color (use theme token)             |
+| `align`    | `'left' \| 'center' \| 'right'`                                                                  | `'left'`                    | Text alignment                           |
+| `style`    | `StyleProp<TextStyle>`                                                                           | `undefined`                 | Additional styles                        |
+| `...rest`  | `TextProps`                                                                                      | -                           | All RN TextProps forwarded               |
 
 **Variant Scale**
 

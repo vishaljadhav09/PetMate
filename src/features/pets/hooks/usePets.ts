@@ -16,6 +16,7 @@ import {
   NEARBY_PAGE_SIZE,
   savePetAddress,
   updatePet,
+  deletePet,
 } from '../services/petsService';
 import type { NearbyArgs } from '../services/petsService';
 import type { CreatePetData, Pet, PetAddress, PetFilters, UpdatePetData } from '../types';
@@ -98,6 +99,18 @@ export function useCreatePet() {
   return useMutation({
     mutationFn: (data: CreatePetData) => createPet(data),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: PETS_KEYS.all });
+    },
+  });
+}
+
+export function useDeletePet() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deletePet(id),
+    onSuccess: (_result, id) => {
+      // Drop the detail entry instead of refetching a row that no longer exists.
+      queryClient.removeQueries({ queryKey: PETS_KEYS.detail(id) });
       queryClient.invalidateQueries({ queryKey: PETS_KEYS.all });
     },
   });

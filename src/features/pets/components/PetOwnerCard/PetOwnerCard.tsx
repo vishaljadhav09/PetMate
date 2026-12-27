@@ -1,36 +1,58 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { Text } from '@/common/components';
+import { Icon, Text } from '@/common/components';
 import type { PetOwner } from '../../types';
-import { OwnerAvatar } from '../OwnerAvatar';
 import { styles } from './PetOwnerCard.styles';
-
-const VERIFIED_MARK = ' ✓';
 
 export interface PetOwnerCardProps {
   owner: PetOwner;
+  /** Approximate place shown under the name, usually the pet's city. */
+  city?: string;
 }
 
 /** No phone number here by design — it's only revealed once a match request is accepted. */
-export function PetOwnerCard({ owner }: PetOwnerCardProps) {
+export function PetOwnerCard({ owner, city }: PetOwnerCardProps) {
   const { t } = useTranslation();
+  const place = owner.neighborhood
+    ? [owner.neighborhood, owner.city].filter(Boolean).join(', ')
+    : city || owner.city;
 
   return (
-    <View style={styles.row}>
-      <OwnerAvatar ownerId={owner.id} name={owner.name} size="xs" />
-      <View style={styles.info}>
-        <Text style={styles.name}>
+    <View style={styles.card}>
+      <View style={styles.nameLine}>
+        <Text style={styles.name} numberOfLines={1}>
           {owner.name}
-          {owner.verifiedOwner && <Text style={styles.verifiedMark}>{VERIFIED_MARK}</Text>}
         </Text>
-        <Text variant="bodySmall" style={styles.rating}>
-          {owner.ratingCount > 0
-            ? `★ ${t('petDetail.ratingSummary', {
+        {owner.verifiedOwner && (
+          <View style={styles.verified}>
+            <Icon name="shield-checkmark-outline" size={11} variant="primary" />
+            <Text style={styles.verifiedLabel}>{t('petDetail.verifiedOwner')}</Text>
+          </View>
+        )}
+      </View>
+      <View style={styles.line}>
+        {!!place && (
+          <>
+            <Icon name="location-outline" size={12} variant="subtle" />
+            <Text style={styles.place} numberOfLines={1}>
+              {place}
+            </Text>
+          </>
+        )}
+        {owner.ratingCount > 0 ? (
+          <>
+            {!!place && <Text style={styles.dot}>·</Text>}
+            <Icon name="star" size={12} variant="accent" />
+            <Text style={styles.rating}>
+              {t('petDetail.ratingShort', {
                 average: owner.ratingAverage.toFixed(1),
                 count: owner.ratingCount,
-              })}`
-            : t('petDetail.noRatingsYet')}
-        </Text>
+              })}
+            </Text>
+          </>
+        ) : (
+          <Text style={styles.place}>{t('petDetail.noRatingsYet')}</Text>
+        )}
       </View>
     </View>
   );

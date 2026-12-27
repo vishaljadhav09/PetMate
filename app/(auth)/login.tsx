@@ -3,7 +3,20 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { Button, ScreenContainer, Text } from '@/common/components';
+import { env } from '@/config/env';
 import { signInWithGoogle } from '@/features/auth/services/authService';
+
+function getGoogleSignInErrorDetails(error: unknown): string {
+  if (error instanceof Error) {
+    const code =
+      'code' in error && (typeof error.code === 'string' || typeof error.code === 'number')
+        ? ` [${error.code}]`
+        : '';
+    return `${error.name}${code}: ${error.message}`;
+  }
+
+  return typeof error === 'string' ? error : 'Unknown error';
+}
 
 export default function LoginScreen() {
   const { t } = useTranslation();
@@ -13,7 +26,10 @@ export default function LoginScreen() {
     setIsSigningIn(true);
     try {
       await signInWithGoogle();
-    } catch {
+    } catch (error) {
+      if (env.appEnv === 'staging') {
+        console.error('[Google sign-in]', getGoogleSignInErrorDetails(error));
+      }
       Toast.show({ type: 'error', text1: t('auth.signInFailed') });
     } finally {
       setIsSigningIn(false);

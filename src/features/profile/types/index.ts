@@ -4,7 +4,12 @@ export interface MyProfile {
   id: string;
   name: string;
   city: string;
+  /** Public, like the city. */
+  neighborhood: string;
+  bio: string;
   phone: string;
+  /** Push notifications for new match requests. */
+  matchAlerts: boolean;
   /** Private home address. Never shown to other users. */
   addressLine: string;
   state: string;
@@ -19,6 +24,8 @@ export interface MyProfile {
 export interface UpdateProfileData {
   name: string;
   city: string;
+  neighborhood: string;
+  bio: string;
   phone: string;
   addressLine: string;
   state: string;

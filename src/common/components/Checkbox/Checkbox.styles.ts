@@ -1,12 +1,12 @@
 import { StyleSheet, type UnistylesVariants } from 'react-native-unistyles';
-import { hs } from '@/theme/metrics';
+import { hs, rf, vs } from '@/theme/metrics';
 
 export const styles = StyleSheet.create((theme) => ({
   container: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
-    gap: theme.metrics.spacing.p8,
-    paddingVertical: theme.metrics.spacingV.p4,
+    gap: hs(10),
+    minHeight: vs(44),
     variants: {
       disabled: {
         true: {
@@ -18,8 +18,8 @@ export const styles = StyleSheet.create((theme) => ({
   box: {
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
-    borderWidth: 2,
-    borderColor: theme.colors.border.default,
+    borderWidth: 1.5,
+    borderColor: theme.colors.border.input,
     variants: {
       size: {
         sm: {
@@ -28,9 +28,9 @@ export const styles = StyleSheet.create((theme) => ({
           borderRadius: theme.metrics.borderRadius.xs,
         },
         md: {
-          width: hs(22),
-          height: hs(22),
-          borderRadius: theme.metrics.borderRadius.sm,
+          width: hs(16),
+          height: hs(16),
+          borderRadius: theme.metrics.borderRadius.xs,
         },
         lg: {
           width: hs(26),
@@ -54,6 +54,9 @@ export const styles = StyleSheet.create((theme) => ({
   },
   label: {
     flex: 1,
+    fontSize: rf(11.5),
+    lineHeight: rf(16),
+    color: theme.colors.text.muted,
   },
   indeterminateDash: {
     backgroundColor: theme.colors.text.inverse,

@@ -1,5 +1,9 @@
+import { withUnistyles } from 'react-native-unistyles';
 import { UniIonicons } from '@/common/components/uni';
 import type { IconProps } from './Icon.types';
+import { hasLineIcon, LineIcon } from './LineIcon';
+
+const UniLineIcon = withUnistyles(LineIcon);
 
 /**
  * Renders an Ionicons vector icon with theme-aware color and sizing.
@@ -18,8 +22,10 @@ export function Icon({
   destructive,
   accessibilityLabel,
 }: IconProps) {
+  const Glyph = hasLineIcon(name) ? UniLineIcon : UniIonicons;
+
   return (
-    <UniIonicons
+    <Glyph
       name={name}
       size={size}
       accessibilityRole="image"

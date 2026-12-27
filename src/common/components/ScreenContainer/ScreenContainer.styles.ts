@@ -6,11 +6,11 @@ export const styles = StyleSheet.create((theme, rt) => ({
     flex: 1,
     backgroundColor: theme.colors.background.app,
   },
-  // 18px side gutters on phones, as in the prototype's .screen.
+  // 16px side gutters on phones, as in the design.
   padded: {
     paddingHorizontal: {
-      xs: hs(18),
-      sm: hs(18),
+      xs: hs(16),
+      sm: hs(16),
       md: theme.metrics.spacing.p24,
       lg: theme.metrics.spacing.p32,
     },
@@ -34,7 +34,7 @@ export const styles = StyleSheet.create((theme, rt) => ({
         true: { flex: 1 },
       },
       padded: {
-        true: { paddingTop: vs(16) },
+        true: { paddingTop: vs(14) },
       },
     },
   },

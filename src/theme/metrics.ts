@@ -62,6 +62,14 @@ export function vs(size: number): number {
   return Math.round(size * scaleFactor);
 }
 
+/** Smallest comfortable touch target, in points. */
+export const MIN_TOUCH = 44;
+
+/** `hitSlop` that grows a control of the given visual size up to the minimum touch target. */
+export function touchSlop(size: number): number {
+  return Math.max(0, Math.ceil((MIN_TOUCH - size) / 2));
+}
+
 export function responsiveWidth(width: number | string): number {
   if (typeof width === 'string' && width.includes('%')) {
     const percentage = parseFloat(width) / 100;

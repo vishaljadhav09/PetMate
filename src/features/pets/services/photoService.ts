@@ -6,6 +6,7 @@ const PHOTO_WIDTH = 1080;
 const CERTIFICATE_WIDTH = 1600;
 const JPEG_QUALITY = 0.7;
 const CERTIFICATE_BUCKET = 'pet-certificates';
+export const CERTIFICATE_URL_SECONDS = 300;
 
 interface CloudinarySignature {
   cloudName: string;
@@ -73,7 +74,12 @@ export async function uploadPetPhoto(localUri: string): Promise<string> {
   return json.secure_url;
 }
 
-/** Uploads a health/pedigree document to the private bucket. Returns its storage path. */
+/**
+ * Uploads a health/pedigree document to the private bucket. Returns its storage path.
+ *
+ * Every upload gets a new path: the database drops the verified badge when the path changes, so a
+ * replaced document is reviewed again.
+ */
 export async function uploadCertificate(
   userId: string,
   petId: string,
@@ -83,10 +89,24 @@ export async function uploadCertificate(
   const compressedUri = await compressImage(localUri, CERTIFICATE_WIDTH);
   const bytes = await (await fetch(compressedUri)).arrayBuffer();
 
-  const path = `${userId}/${petId}.jpg`;
+  const path = `${userId}/${petId}-${Date.now()}.jpg`;
   const { error } = await client.storage
     .from(CERTIFICATE_BUCKET)
-    .upload(path, bytes, { contentType: 'image/jpeg', upsert: true });
+    .upload(path, bytes, { contentType: 'image/jpeg' });
   if (error) throw error;
   return path;
+}
+
+/** Removes a replaced document. Best effort: a leftover file must not fail the save. */
+export async function removeCertificate(path: string): Promise<void> {
+  await requireSupabase().storage.from(CERTIFICATE_BUCKET).remove([path]);
+}
+
+/** Short-lived link to a document. The server allows it for the owner, or anyone if shared. */
+export async function createCertificateUrl(path: string): Promise<string> {
+  const { data, error } = await requireSupabase()
+    .storage.from(CERTIFICATE_BUCKET)
+    .createSignedUrl(path, CERTIFICATE_URL_SECONDS);
+  if (error) throw error;
+  return data.signedUrl;
 }

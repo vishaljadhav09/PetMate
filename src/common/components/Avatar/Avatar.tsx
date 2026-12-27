@@ -25,9 +25,8 @@ export function Avatar({
 }: AvatarProps) {
   const dimension = AVATAR_SIZES[size];
   const fontSize = AVATAR_FONT_SIZES[size];
-  const containerStyle = color ? [styles.container, { backgroundColor: color }] : styles.container;
-
   styles.useVariants({ size });
+  const containerStyle = color ? [styles.container, { backgroundColor: color }] : styles.container;
 
   if (source) {
     return (

@@ -113,20 +113,24 @@ export function DiscoveryMap({
             const offset = projectToRadius(origin, { lat: pet.lat, lng: pet.lng }, radiusKm);
             const selected = pet.id === selectedPetId;
             return (
-              <Pressable
+              <View
                 key={pet.id}
-                onPress={() => onSelectPet(pet)}
-                accessibilityRole="button"
-                accessibilityLabel={pet.name}
-                accessibilityState={{ selected }}
                 style={styles.pin(
                   centerX + offset.x * ringRadius,
                   centerY + offset.y * ringRadius,
                   selected
                 )}
               >
-                <RNText style={styles.pinEmoji}>{SPECIES_EMOJI[pet.species]}</RNText>
-              </Pressable>
+                <Pressable
+                  onPress={() => onSelectPet(pet)}
+                  hitSlop={10}
+                  accessibilityRole="button"
+                  accessibilityLabel={pet.name}
+                  accessibilityState={{ selected }}
+                >
+                  <RNText style={styles.pinEmoji}>{SPECIES_EMOJI[pet.species]}</RNText>
+                </Pressable>
+              </View>
             );
           })}
 

@@ -24,6 +24,8 @@ function makePet(overrides: Partial<Pet> & { id: string }): Pet {
     verified: false,
     approved: true,
     hidden: false,
+    certificateShared: false,
+    breedingStatus: 'available',
     availableForMatching: true,
     distanceKm: 1,
     createdAt: '2024-01-01T00:00:00Z',
@@ -42,11 +44,11 @@ describe('countActiveFilters', () => {
     expect(
       countActiveFilters({
         ...DEFAULT_DISCOVER_FILTERS,
-        radiusKm: 25,
+        radiusKm: 10,
         pedigreeOnly: true,
         sortBy: 'rating',
       })
-    ).toBe(3);
+    ).toBe(2);
   });
 });
 

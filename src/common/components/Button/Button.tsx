@@ -3,14 +3,17 @@ import Animated from 'react-native-reanimated';
 import { Text } from '@/common/components/Text';
 import { UniActivityIndicator } from '@/common/components/uni';
 import { useAnimatedPress } from '@/hooks/useAnimatedPress';
+import { touchSlop, vs } from '@/theme/metrics';
 import { styles } from './Button.styles';
 import type { ButtonProps } from './Button.types';
+
+const SMALL_SLOP = touchSlop(vs(32));
 
 function getSpinnerColor(
   variant: string,
   theme: {
     colors: {
-      text: { inverse: string; primary: string };
+      text: { inverse: string; primary: string; secondary: string };
       brand: { primary: string };
       state: { error: string };
     };
@@ -18,6 +21,7 @@ function getSpinnerColor(
 ) {
   if (variant === 'primary' || variant === 'accept') return theme.colors.text.inverse;
   if (variant === 'secondary' || variant === 'outline') return theme.colors.text.primary;
+  if (variant === 'neutral') return theme.colors.text.secondary;
   if (variant === 'decline') return theme.colors.state.error;
   return theme.colors.brand.primary;
 }
@@ -61,6 +65,7 @@ export function Button({
         accessibilityRole="button"
         accessibilityLabel={title}
         accessibilityState={{ disabled: disabled || loading, busy: loading }}
+        hitSlop={size === 'sm' ? SMALL_SLOP : 4}
         {...rest}
       >
         <View style={[styles.container, style as object]}>

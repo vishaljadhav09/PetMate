@@ -60,6 +60,7 @@ export function Dialog({
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={styles.keyboardAvoider}
+          pointerEvents="box-none"
         >
           <Animated.View entering={SlideInDown.duration(ENTER_DURATION_MS)} style={styles.sheet}>
             <ScrollView

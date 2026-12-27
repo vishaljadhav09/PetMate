@@ -1,5 +1,3 @@
-import Constants from 'expo-constants';
-
 interface EnvConfig {
   supabaseUrl: string;
   supabaseAnonKey: string;
@@ -12,18 +10,18 @@ interface EnvConfig {
   isProd: boolean;
 }
 
-function getEnvVar(key: string, fallback = ''): string {
-  return process.env[key] ?? (Constants.expoConfig?.extra?.[key] as string | undefined) ?? fallback;
-}
+// Expo inlines EXPO_PUBLIC_* into release builds only for literal `process.env.NAME`
+// references. A computed lookup (`process.env[key]`) works on the dev server but is
+// empty in an APK/IPA, so every variable is spelled out below.
 
 export const env: EnvConfig = {
-  supabaseUrl: getEnvVar('EXPO_PUBLIC_SUPABASE_URL'),
-  supabaseAnonKey: getEnvVar('EXPO_PUBLIC_SUPABASE_PUBLISHED_KEY'),
-  apiBaseUrl: getEnvVar('EXPO_PUBLIC_API_BASE_URL', 'https://api.example.com'),
-  googleWebClientId: getEnvVar('EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID'),
-  easProjectId: getEnvVar('EXPO_PUBLIC_EAS_PROJECT_ID'),
-  sentryDsn: getEnvVar('EXPO_PUBLIC_SENTRY_DSN'),
-  appEnv: getEnvVar('EXPO_PUBLIC_APP_ENV', 'development') as EnvConfig['appEnv'],
+  supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? '',
+  supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHED_KEY ?? '',
+  apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL ?? 'https://api.example.com',
+  googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '',
+  easProjectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID ?? '',
+  sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN ?? '',
+  appEnv: (process.env.EXPO_PUBLIC_APP_ENV ?? 'development') as EnvConfig['appEnv'],
   get isDev() {
     return this.appEnv === 'development';
   },

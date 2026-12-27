@@ -25,6 +25,15 @@ export const petSchema = z
       .max(40, 'validation.registrationNumberTooLong')
       .optional(),
     description: z.string().trim().max(500, 'validation.descriptionMax').optional(),
+    weightKg: z
+      .string()
+      .trim()
+      .refine((value) => !value || (Number(value) >= 0.01 && Number(value) <= 1200), {
+        message: 'validation.weightInvalid',
+      })
+      .optional(),
+    coatColor: z.string().trim().max(40, 'validation.coatTooLong').optional(),
+    certificateShared: z.boolean(),
     studTermsType: z.enum(['fixedFee', 'negotiable', 'pickOfLitter', 'free']),
     studFeeAmount: z.string().optional(),
     addressLine: z

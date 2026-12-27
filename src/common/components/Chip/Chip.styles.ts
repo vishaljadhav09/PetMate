@@ -1,4 +1,5 @@
 import { StyleSheet, type UnistylesVariants } from 'react-native-unistyles';
+import { hs, rf, vs } from '@/theme/metrics';
 
 export const styles = StyleSheet.create((theme) => ({
   cell: {
@@ -7,7 +8,8 @@ export const styles = StyleSheet.create((theme) => ({
   container: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
-    borderRadius: theme.metrics.borderRadius.full,
+    borderRadius: hs(12),
+    justifyContent: 'center' as const,
     variants: {
       variant: {
         solid: {
@@ -16,6 +18,7 @@ export const styles = StyleSheet.create((theme) => ({
         outline: {
           borderWidth: 1,
           borderColor: theme.colors.border.default,
+          backgroundColor: theme.colors.background.surface,
         },
       },
       size: {
@@ -25,8 +28,8 @@ export const styles = StyleSheet.create((theme) => ({
           gap: theme.metrics.spacing.p4,
         },
         md: {
-          paddingHorizontal: theme.metrics.spacing.p12,
-          paddingVertical: theme.metrics.spacingV.p8,
+          minHeight: vs(36),
+          paddingHorizontal: hs(14),
           gap: theme.metrics.spacing.p4,
         },
       },
@@ -47,7 +50,8 @@ export const styles = StyleSheet.create((theme) => ({
     marginRight: theme.metrics.spacing.p4,
   },
   label: {
-    color: theme.colors.text.primary,
+    fontSize: rf(12),
+    color: theme.colors.text.secondary,
     variants: {
       selected: {
         true: {

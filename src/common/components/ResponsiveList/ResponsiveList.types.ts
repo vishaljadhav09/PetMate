@@ -21,4 +21,6 @@ export interface ResponsiveListProps<T> {
   onEndReached?: () => void;
   /** Rendered after the last item, e.g. a loading indicator. */
   footerComponent?: ReactElement;
+  /** Space between rows. Defaults to `12`. */
+  gap?: number;
 }

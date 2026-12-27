@@ -1,12 +1,13 @@
 import { StyleSheet, type UnistylesVariants } from 'react-native-unistyles';
 import { hs, rf, vs } from '@/theme/metrics';
 
-export const styles = StyleSheet.create((theme) => ({
+export const styles = StyleSheet.create((theme, rt) => ({
   wrapper: {
     gap: vs(5),
   },
   label: {
-    color: theme.colors.text.secondary,
+    fontFamily: theme.fonts.semiBold,
+    color: theme.colors.text.primary,
   },
   trigger: {
     flexDirection: 'row' as const,
@@ -14,9 +15,10 @@ export const styles = StyleSheet.create((theme) => ({
     justifyContent: 'space-between' as const,
     gap: hs(8),
     backgroundColor: theme.colors.background.input,
-    borderRadius: hs(10),
+    borderRadius: hs(12),
     borderWidth: 1,
-    borderColor: theme.colors.border.default,
+    borderColor: theme.colors.border.input,
+    minHeight: vs(44),
     variants: {
       size: {
         sm: {
@@ -24,8 +26,8 @@ export const styles = StyleSheet.create((theme) => ({
           paddingVertical: vs(7),
         },
         md: {
-          paddingHorizontal: hs(11),
-          paddingVertical: vs(9),
+          paddingHorizontal: hs(14),
+          paddingVertical: vs(11),
         },
         lg: {
           paddingHorizontal: hs(14),
@@ -47,7 +49,7 @@ export const styles = StyleSheet.create((theme) => ({
   triggerText: {
     flex: 1,
     fontFamily: theme.fonts.regular,
-    fontSize: rf(13.5),
+    fontSize: rf(14),
   },
   selectedText: {
     color: theme.colors.text.primary,
@@ -74,7 +76,7 @@ export const styles = StyleSheet.create((theme) => ({
   },
   listContent: {
     paddingTop: vs(10),
-    paddingBottom: vs(22),
+    paddingBottom: Math.max(rt.insets.bottom + vs(8), vs(22)),
   },
   option: {
     flexDirection: 'row' as const,

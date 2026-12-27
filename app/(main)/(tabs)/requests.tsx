@@ -1,18 +1,22 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
 import {
   EmptyState,
+  Icon,
   Loading,
   ResponsiveList,
   ScreenContainer,
   ScreenHeader,
   SegmentedControl,
+  Text,
 } from '@/common/components';
 import { RequestCard } from '@/features/pets/components/RequestCard';
 import { useMatchRequests } from '@/features/pets/hooks/useMatchRequests';
 import type { MatchRequest } from '@/features/pets/types';
 import { useAuthStore } from '@/providers/auth/authStore';
+import { hs, rf, vs } from '@/theme/metrics';
 
 type RequestsSubtab = 'inbox' | 'sent';
 
@@ -42,33 +46,64 @@ export default function RequestsTab() {
 
   return (
     <ScreenContainer contentWidth="wide" edges={[]}>
+      <View style={styles.top}>
+        <View style={styles.heading}>
+          <ScreenHeader
+            title={t('requests.title')}
+            subtitle={t('requests.subtitle')}
+            divider={false}
+          />
+        </View>
+        <SegmentedControl
+          size="lg"
+          tone="muted"
+          value={subtab}
+          onChange={(value) => setSubtab(value as RequestsSubtab)}
+          options={[
+            { label: t('requests.tabs.inbox'), value: 'inbox', count: inbox.length },
+            { label: t('requests.tabs.sent'), value: 'sent', count: sent.length },
+          ]}
+        />
+        <View style={styles.privacyRow}>
+          <Icon name="lock-closed-outline" size={13} variant="primary" />
+          <Text style={styles.privacyText}>{t('requests.privacyNote')}</Text>
+        </View>
+      </View>
       <ResponsiveList
         data={isLoading ? [] : list}
         keyExtractor={(request) => request.id}
-        headerComponent={
-          <View>
-            <ScreenHeader title={t('requests.title')} subtitle={t('requests.subtitle')} />
-            <View className="pb-3.5">
-              <SegmentedControl
-                value={subtab}
-                onChange={(value) => setSubtab(value as RequestsSubtab)}
-                options={[
-                  { label: t('requests.tabs.inbox'), value: 'inbox', count: inbox.length },
-                  { label: t('requests.tabs.sent'), value: 'sent', count: sent.length },
-                ]}
-              />
-            </View>
-          </View>
-        }
+        headerComponent={<View style={styles.listTop} />}
         renderItem={(request) => <RequestCard request={request} direction={subtab} />}
         emptyComponent={
-          isLoading ? (
-            <Loading />
-          ) : (
-            <EmptyState glyph="✉️" title={emptyTitle} message={emptyMessage} />
-          )
+          isLoading ? <Loading /> : <EmptyState title={emptyTitle} message={emptyMessage} />
         }
       />
     </ScreenContainer>
   );
 }
+
+const styles = StyleSheet.create((theme) => ({
+  top: {
+    paddingBottom: vs(12),
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border.subtle,
+  },
+  // The header leaves 12 below itself; the design has 10 before the tabs.
+  heading: {
+    marginBottom: -vs(2),
+  },
+  listTop: {
+    height: vs(12),
+  },
+  privacyRow: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: hs(6),
+    paddingTop: vs(10),
+  },
+  privacyText: {
+    flex: 1,
+    fontSize: rf(11),
+    color: theme.colors.text.muted,
+  },
+}));

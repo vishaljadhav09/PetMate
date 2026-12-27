@@ -240,6 +240,9 @@ export type Database = {
       };
       pets: {
         Row: {
+          certificate_shared: boolean;
+          coat_color: string | null;
+          weight_kg: number | null;
           approved: boolean;
           breed: string;
           breeding_status: Database['public']['Enums']['breeding_status_t'];
@@ -272,6 +275,9 @@ export type Database = {
           verified: boolean;
         };
         Insert: {
+          certificate_shared?: boolean;
+          coat_color?: string | null;
+          weight_kg?: number | null;
           approved?: boolean;
           breed: string;
           breeding_status?: Database['public']['Enums']['breeding_status_t'];
@@ -304,6 +310,9 @@ export type Database = {
           verified?: boolean;
         };
         Update: {
+          certificate_shared?: boolean;
+          coat_color?: string | null;
+          weight_kg?: number | null;
           approved?: boolean;
           breed?: string;
           breeding_status?: Database['public']['Enums']['breeding_status_t'];
@@ -347,6 +356,7 @@ export type Database = {
       };
       profile_private: {
         Row: {
+          match_alerts: boolean;
           address_line: string | null;
           email: string | null;
           id: string;
@@ -359,6 +369,7 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          match_alerts?: boolean;
           address_line?: string | null;
           email?: string | null;
           id: string;
@@ -371,6 +382,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          match_alerts?: boolean;
           address_line?: string | null;
           email?: string | null;
           id?: string;
@@ -394,6 +406,7 @@ export type Database = {
       };
       profiles: {
         Row: {
+          neighborhood: string | null;
           avatar_url: string | null;
           bio: string | null;
           city: string | null;
@@ -408,6 +421,7 @@ export type Database = {
           verified_owner: boolean;
         };
         Insert: {
+          neighborhood?: string | null;
           avatar_url?: string | null;
           bio?: string | null;
           city?: string | null;
@@ -422,6 +436,7 @@ export type Database = {
           verified_owner?: boolean;
         };
         Update: {
+          neighborhood?: string | null;
           avatar_url?: string | null;
           bio?: string | null;
           city?: string | null;

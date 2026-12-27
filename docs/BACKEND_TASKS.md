@@ -73,6 +73,12 @@ Legend: `[x]` done in repo, `[ ]` to do. Nothing has been run against a real Sup
 - [x] T7.3 Notification tap opens Requests tab
 - [ ] T7.4 Test on a real Android device
 
+## Phase 7b: Profile and pet details (migration 0010)
+
+- [x] T7b.1 Resting and Matched statuses, pet weight and coat, owner bio and neighborhood, match alert switch, certificate preview with owner opt-in (code and migration)
+- [x] T7b.2 `npx supabase db push` (also applies 0009, addresses), then `npx supabase functions deploy send-push` (in that order: the function reads the new `match_alerts` column)
+- [ ] T7b.3 Test the five features on a device
+
 ## Phase 8: Cleanup and release [15, 16, 20]
 
 - [x] T8.1 Mock data layer removed

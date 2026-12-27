@@ -23,6 +23,7 @@ export function Switch({
   size = 'md',
   label,
   description,
+  compact = false,
 }: SwitchProps) {
   const progress = useSharedValue(value ? 1 : 0);
 
@@ -34,36 +35,36 @@ export function Switch({
     transform: [{ translateX: progress.value * SWITCH_THUMB_TRAVEL }],
   }));
 
-  styles.useVariants({ size, disabled, on: value });
+  styles.useVariants({ size, disabled, on: value, compact });
 
   return (
-    <View style={styles.container}>
-      {label && (
-        <View style={styles.labelBlock}>
-          <Text variant="body" style={styles.label}>
-            {label}
-          </Text>
-          {!!description && (
-            <Text variant="caption" style={styles.description}>
-              {description}
+    <Pressable
+      onPress={() => onValueChange(!value)}
+      disabled={disabled}
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: value, disabled }}
+      hitSlop={label ? undefined : 11}
+    >
+      <View style={styles.container}>
+        {label && (
+          <View style={styles.labelBlock}>
+            <Text variant="body" style={styles.label}>
+              {label}
             </Text>
-          )}
-        </View>
-      )}
-      <View style={styles.switchWrapper}>
-        <Pressable
-          onPress={() => onValueChange(!value)}
-          disabled={disabled}
-          accessibilityRole="switch"
-          accessibilityLabel={label}
-          accessibilityState={{ checked: value, disabled }}
-          hitSlop={8}
-        >
+            {!!description && (
+              <Text variant="caption" style={styles.description}>
+                {description}
+              </Text>
+            )}
+          </View>
+        )}
+        <View style={styles.switchWrapper}>
           <View style={styles.track}>
             <Animated.View style={[styles.thumb, thumbStyle]} />
           </View>
-        </Pressable>
+        </View>
       </View>
-    </View>
+    </Pressable>
   );
 }

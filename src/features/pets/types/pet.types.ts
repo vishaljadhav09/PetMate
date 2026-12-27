@@ -10,6 +10,8 @@ export interface StudTerms {
   feeAmount?: number;
 }
 
+export type BreedingStatus = 'available' | 'resting' | 'matched' | 'not_available';
+
 export interface Pet {
   id: string;
   ownerId: string;
@@ -24,6 +26,8 @@ export interface Pet {
   /** Only meaningful when `pedigreeCertified` is true. */
   registrationNumber?: string;
   description: string;
+  weightKg?: number;
+  coatColor?: string;
   studTerms: StudTerms;
   city: string;
   /** Up to 4 image URLs (Cloudinary). */
@@ -33,6 +37,8 @@ export interface Pet {
   hipScore?: string;
   /** Path of the private health/pedigree document in the `pet-certificates` bucket. */
   certificatePath?: string;
+  /** Owner lets other signed-in users view the certificate. */
+  certificateShared: boolean;
   /** Optional shared litter/parent reference, used only for the close-relative advisory. */
   litterRef?: string;
   /** Owner confirms the pet is healthy and ready for breeding. Required to be available. */
@@ -46,9 +52,10 @@ export interface Pet {
   approved: boolean;
   /** True when an admin or the report auto-hide removed the listing. Read-only. */
   hidden: boolean;
+  /** Owner-controlled status. Only `available` pets appear in Discover and accept requests. */
+  breedingStatus: BreedingStatus;
   /**
-   * Owner-controlled toggle for whether this pet is currently open to match
-   * requests, independent of the derived age-eligibility check — see
+   * `breedingStatus === 'available'`. Independent of the derived age-eligibility check — see
    * `isBreedingEligible` in `utils/breedingEligibility.ts`.
    */
   availableForMatching: boolean;
@@ -66,7 +73,16 @@ export interface PetAddress {
 
 export type CreatePetData = Omit<
   Pet,
-  'id' | 'ownerId' | 'createdAt' | 'distanceKm' | 'verified' | 'approved' | 'hidden' | 'lat' | 'lng'
+  | 'id'
+  | 'ownerId'
+  | 'createdAt'
+  | 'distanceKm'
+  | 'verified'
+  | 'approved'
+  | 'hidden'
+  | 'lat'
+  | 'lng'
+  | 'availableForMatching'
 > & {
   /** Where the pet lives. The server snaps it to a ~500 m grid before storing. */
   location: { lat: number; lng: number };

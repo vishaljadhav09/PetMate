@@ -6,6 +6,7 @@ export type IconVariant =
   | 'primary'
   | 'secondary'
   | 'tertiary'
+  | 'subtle'
   | 'muted'
   | 'inverse'
   | 'accent'

@@ -9,6 +9,8 @@ export const profileSchema = z.object({
   addressLine: z.string().trim().max(200, 'validation.addressLineMax'),
   city: z.string().trim().max(80, 'validation.profileCityMax'),
   state: z.string().trim().max(60, 'validation.stateMax'),
+  neighborhood: z.string().trim().max(80, 'validation.neighborhoodTooLong'),
+  bio: z.string().trim().max(300, 'validation.bioTooLong'),
   pincode: z
     .string()
     .trim()

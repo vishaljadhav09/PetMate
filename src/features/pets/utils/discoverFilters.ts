@@ -14,7 +14,7 @@ export interface DiscoverFilters {
 }
 
 export const DEFAULT_DISCOVER_FILTERS: DiscoverFilters = {
-  radiusKm: 10,
+  radiusKm: 25,
   verifiedOnly: false,
   vaccinatedOnly: false,
   pedigreeOnly: false,
@@ -24,16 +24,18 @@ export const DEFAULT_DISCOVER_FILTERS: DiscoverFilters = {
 };
 
 export const RADIUS_PRESETS_KM = [2, 5, 10, 25, 50] as const;
+export const RADIUS_MIN_KM = 2;
+export const RADIUS_MAX_KM = 50;
 export const STUD_TERMS_FILTER_OPTIONS: StudTermsFilter[] = [
   'all',
-  'fixedFee',
-  'pickOfLitter',
   'free',
+  'pickOfLitter',
   'negotiable',
+  'fixedFee',
 ];
-export const DISCOVER_SORT_OPTIONS: DiscoverSort[] = ['nearest', 'rating', 'verified'];
+export const DISCOVER_SORT_OPTIONS: DiscoverSort[] = ['nearest', 'verified', 'rating'];
 
-/** How many filters differ from the defaults; drives the badge on the filter button. */
+/** How many filters narrow the results (sort order doesn't); drives the filter button badge. */
 export function countActiveFilters(filters: DiscoverFilters): number {
   const defaults = DEFAULT_DISCOVER_FILTERS;
   return [
@@ -43,7 +45,6 @@ export function countActiveFilters(filters: DiscoverFilters): number {
     filters.pedigreeOnly,
     filters.sameBreedOnly,
     filters.studTerms !== defaults.studTerms,
-    filters.sortBy !== defaults.sortBy,
   ].filter(Boolean).length;
 }
 

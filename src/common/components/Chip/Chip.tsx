@@ -38,6 +38,7 @@ export function Chip({
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityState={{ selected, disabled }}
+        hitSlop={4}
       >
         <View style={styles.container}>
           {icon && <View style={styles.iconWrapper}>{icon}</View>}

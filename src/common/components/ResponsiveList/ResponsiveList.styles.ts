@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native-unistyles';
+import { vs } from '@/theme/metrics';
 
 export const styles = StyleSheet.create((theme) => ({
   list: {
@@ -6,11 +7,11 @@ export const styles = StyleSheet.create((theme) => ({
   },
   // Cells carry the gutters (half each side) so a lone last-row item keeps
   // exactly the same width as its neighbours.
-  cell: (columns: number) => ({
+  cell: (columns: number, gap: number) => ({
     flex: 1,
     maxWidth: `${100 / columns}%` as `${number}%`,
     paddingHorizontal: columns > 1 ? theme.metrics.spacing.p8 : 0,
-    paddingBottom: theme.metrics.spacingV.p12,
+    paddingBottom: vs(gap),
   }),
   // Pulls the first/last gutters back so columns line up with the screen padding.
   gutterReset: {

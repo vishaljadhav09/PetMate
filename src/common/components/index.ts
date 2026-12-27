@@ -76,6 +76,8 @@ export { ScreenHeader } from './ScreenHeader';
 export type { ScreenHeaderProps } from './ScreenHeader';
 
 // Overlay
+export { BottomSheet, SheetFrame } from './BottomSheet';
+export type { BottomSheetProps, SheetFrameProps } from './BottomSheet';
 export { Dialog } from './Dialog';
 export type { DialogProps, DialogAction } from './Dialog';
 export { Menu } from './Menu';
@@ -89,3 +91,5 @@ export type { TextProps, TextVariant, TextWeight, TextAlign } from './Text';
 
 // Shared types
 export type { ColorScheme, ComponentSize } from './shared.types';
+export { PressableSurface } from './PressableSurface';
+export type { PressableSurfaceProps } from './PressableSurface';

@@ -4,23 +4,16 @@ import { hs, rf, vs } from '@/theme/metrics';
 export const styles = StyleSheet.create((theme) => ({
   container: {
     alignItems: 'center' as const,
+    padding: hs(28),
+    borderRadius: hs(16),
+    borderWidth: 1,
+    borderColor: theme.colors.border.subtle,
+    backgroundColor: theme.colors.background.surface,
     variants: {
       size: {
-        sm: {
-          paddingTop: vs(24),
-          paddingBottom: vs(16),
-          paddingHorizontal: hs(20),
-        },
-        md: {
-          paddingTop: vs(50),
-          paddingBottom: vs(30),
-          paddingHorizontal: hs(20),
-        },
-        lg: {
-          paddingTop: vs(64),
-          paddingBottom: vs(40),
-          paddingHorizontal: hs(20),
-        },
+        sm: { padding: hs(20) },
+        md: {},
+        lg: { paddingVertical: vs(40) },
       },
     },
   },
@@ -32,21 +25,20 @@ export const styles = StyleSheet.create((theme) => ({
     marginBottom: vs(10),
   },
   title: {
-    fontFamily: theme.fonts.displayRegular,
-    fontSize: rf(16),
+    fontFamily: theme.fonts.semiBold,
+    fontSize: rf(14),
     color: theme.colors.text.primary,
-    marginBottom: vs(6),
     textAlign: 'center' as const,
   },
   message: {
-    fontSize: rf(12.5),
-    lineHeight: rf(12.5 * 1.5),
-    color: theme.colors.text.secondary,
+    marginTop: vs(4),
+    fontSize: rf(12),
+    lineHeight: rf(18),
+    color: theme.colors.text.subtle,
     textAlign: 'center' as const,
   },
   action: {
-    alignSelf: 'stretch' as const,
-    marginTop: vs(16),
+    marginTop: vs(12),
   },
 }));
 

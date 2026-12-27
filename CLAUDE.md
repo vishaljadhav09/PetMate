@@ -70,7 +70,7 @@ Warm PetMate palette: cream backgrounds, Forest primary, Marigold accent, Clay f
 - Use `theme.colors.brand.primary`, `theme.colors.text.secondary`, etc.
 - Use `theme.colors.mode` to check light/dark
 - Responsive metrics: `rf(16)` for fonts, `hs(20)` for horizontal, `vs(24)` for vertical. Scaling stops at a 480px-wide screen, so tablets/web get more room, not bigger controls.
-- Fonts: Fraunces (headings, `title`) and Work Sans (everything else). Set the family with `theme.fonts.*` or the `Text` variants — never `fontWeight` (React Native needs one family per weight).
+- Fonts: Fraunces (headings, `title`) and Plus Jakarta Sans (everything else). Set the family with `theme.fonts.*` or the `Text` variants — never `fontWeight` (React Native needs one family per weight).
 - Colors are defined in `light-theme.ts`, `dark-theme.ts` **and** `tailwind.config.js`. Change all three together; `src/theme/__tests__/tailwindParity.test.ts` checks the Tailwind values.
 
 ## Layout & Responsiveness

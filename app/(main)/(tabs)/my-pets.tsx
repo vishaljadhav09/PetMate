@@ -1,49 +1,78 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+import { StyleSheet } from 'react-native-unistyles';
 import {
+  Button,
   EmptyState,
-  FloatingActionButton,
+  Icon,
   Loading,
   ResponsiveList,
   ScreenContainer,
   ScreenHeader,
 } from '@/common/components';
-import { PetCard } from '@/features/pets/components/PetCard';
+import { MyPetCard } from '@/features/pets/components/MyPetCard';
 import { useMyPets } from '@/features/pets/hooks/usePets';
+import { hs, vs } from '@/theme/metrics';
 
 export default function MyPetsTab() {
   const { t } = useTranslation();
   const router = useRouter();
   const { data: pets, isLoading } = useMyPets();
+  const list = pets ?? [];
+  const subtitle = t('myPets.subtitleCounts', {
+    total: list.length,
+    available: list.filter((pet) => pet.availableForMatching).length,
+    verified: list.filter((pet) => pet.verified).length,
+  });
 
   return (
     <ScreenContainer contentWidth="wide" edges={[]}>
+      <ScreenHeader
+        title={t('myPets.title')}
+        subtitle={subtitle}
+        align="top"
+        right={
+          <Button
+            title={t('myPets.addPetShort')}
+            size="sm"
+            style={styles.add}
+            leftIcon={<Icon name="add" size={15} variant="inverse" />}
+            onPress={() => router.push('/pet/new')}
+          />
+        }
+      />
       <ResponsiveList
-        data={pets ?? []}
+        data={list}
+        gap={10}
         keyExtractor={(pet) => pet.id}
-        headerComponent={<ScreenHeader title={t('myPets.title')} subtitle={t('myPets.subtitle')} />}
+        headerComponent={<View style={styles.listTop} />}
         renderItem={(pet) => (
-          <PetCard
+          <MyPetCard
             pet={pet}
-            onPress={() => router.push({ pathname: '/pet/[id]/edit', params: { id: pet.id } })}
+            onEdit={() => router.push({ pathname: '/pet/[id]/edit', params: { id: pet.id } })}
+            onViewMatches={() => router.navigate('/')}
           />
         )}
         emptyComponent={
           isLoading ? (
             <Loading />
           ) : (
-            <EmptyState
-              glyph="🐾"
-              title={t('myPets.emptyTitle')}
-              message={t('myPets.emptyMessage')}
-            />
+            <EmptyState title={t('myPets.emptyTitle')} message={t('myPets.emptyMessage')} />
           )
         }
-      />
-      <FloatingActionButton
-        accessibilityLabel={t('myPets.addPet')}
-        onPress={() => router.push('/pet/new')}
       />
     </ScreenContainer>
   );
 }
+
+const styles = StyleSheet.create(() => ({
+  add: {
+    minHeight: vs(40),
+    paddingHorizontal: hs(14),
+    borderRadius: 999,
+  },
+  listTop: {
+    height: vs(12),
+  },
+}));

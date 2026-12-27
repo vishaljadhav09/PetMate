@@ -37,7 +37,7 @@ export function EmptyState({
       {message && <Text style={styles.message}>{message}</Text>}
       {actionLabel && onAction && (
         <View style={styles.action}>
-          <Button title={actionLabel} fullWidth onPress={onAction} />
+          <Button title={actionLabel} size="sm" onPress={onAction} />
         </View>
       )}
     </View>

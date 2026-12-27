@@ -27,6 +27,7 @@ export function ResponsiveList<T>({
   withTabBar = true,
   onEndReached,
   footerComponent,
+  gap = 12,
 }: ResponsiveListProps<T>) {
   const columns = useResponsiveColumns();
   const tabBarPadding = useBottomPadding();
@@ -40,7 +41,7 @@ export function ResponsiveList<T>({
       data={data}
       keyExtractor={keyExtractor}
       renderItem={({ item, index }) => (
-        <View style={styles.cell(columns)}>{renderItem(item, index)}</View>
+        <View style={styles.cell(columns, gap)}>{renderItem(item, index)}</View>
       )}
       contentContainerStyle={withTabBar ? { paddingBottom: tabBarPadding } : undefined}
       showsVerticalScrollIndicator={false}
@@ -53,6 +54,10 @@ export function ResponsiveList<T>({
       ListFooterComponent={footerComponent}
       onEndReached={onEndReached}
       onEndReachedThreshold={0.4}
+      initialNumToRender={6}
+      maxToRenderPerBatch={8}
+      windowSize={9}
+      keyboardShouldPersistTaps="handled"
     />
   );
 }

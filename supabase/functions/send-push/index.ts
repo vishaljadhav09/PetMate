@@ -52,10 +52,12 @@ Deno.serve(async (req) => {
 
   const { data: priv } = await admin
     .from('profile_private')
-    .select('push_token')
+    .select('push_token, match_alerts')
     .eq('id', userId)
     .single();
   if (!priv?.push_token) return new Response('no token');
+  // The profile switch mutes new invitations; replies to your own requests still arrive.
+  if (payload.type === 'INSERT' && !priv.match_alerts) return new Response('muted');
 
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   const expoToken = Deno.env.get('EXPO_ACCESS_TOKEN'); // optional

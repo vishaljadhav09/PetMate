@@ -38,6 +38,7 @@ export function SearchBar({
 
   return (
     <View style={styles.container}>
+      <Icon name="search-outline" size={16} variant="subtle" />
       <UniTextInput
         style={styles.input}
         value={value}
@@ -50,7 +51,7 @@ export function SearchBar({
         autoFocus={autoFocus}
         autoCorrect={false}
         accessibilityLabel={placeholder ?? 'Search'}
-        uniProps={(theme) => ({ placeholderTextColor: theme.colors.text.muted })}
+        uniProps={(theme) => ({ placeholderTextColor: theme.colors.text.subtle })}
       />
       {loading ? (
         <UniActivityIndicator

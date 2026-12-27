@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import type { ReactElement } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import Toast from 'react-native-toast-message';
-import { Button, FormField, Input, Text } from '@/common/components';
+import { Button, FormField, Input, Text, TextArea } from '@/common/components';
 import { useCurrentLocation } from '@/hooks/useCurrentLocation';
 import { useUpdateProfile } from '../../hooks/useProfile';
 import { profileSchema } from '../../schemas/profileSchema';
@@ -12,9 +13,13 @@ import type { MyProfile, UpdateProfileData } from '../../types';
 
 export interface ProfileFormProps {
   profile: MyProfile;
+  /** Called after the profile was saved, e.g. to close the sheet the form is in. */
+  onSaved?: () => void;
+  /** Places the fields and the pinned save button, e.g. in a sheet. */
+  children: (body: ReactElement, footer: ReactElement) => ReactElement;
 }
 
-export function ProfileForm({ profile }: ProfileFormProps) {
+export function ProfileForm({ profile, onSaved, children }: ProfileFormProps) {
   const { t } = useTranslation();
   const updateProfile = useUpdateProfile();
   const location = useCurrentLocation();
@@ -27,6 +32,8 @@ export function ProfileForm({ profile }: ProfileFormProps) {
       state: profile.state,
       pincode: profile.pincode,
       phone: profile.phone,
+      neighborhood: profile.neighborhood,
+      bio: profile.bio,
     },
   });
 
@@ -46,13 +53,14 @@ export function ProfileForm({ profile }: ProfileFormProps) {
       }
       await updateProfile.mutateAsync(data);
       Toast.show({ type: 'success', text1: t('profile.saveSuccess') });
+      onSaved?.();
     } catch {
       Toast.show({ type: 'error', text1: t('errors.generic') });
     }
   });
 
-  return (
-    <View className="gap-3">
+  const body = (
+    <View className="gap-3.5">
       <FormField name="name" control={control} label={t('profile.nameLabel')}>
         <Input autoCapitalize="words" />
       </FormField>
@@ -66,8 +74,21 @@ export function ProfileForm({ profile }: ProfileFormProps) {
         </Text>
       </View>
 
-      <FormField name="city" control={control} label={t('profile.cityLabel')}>
-        <Input autoCapitalize="words" />
+      <View className="flex-row gap-2.5">
+        <View className="flex-1">
+          <FormField name="city" control={control} label={t('profile.cityLabel')}>
+            <Input autoCapitalize="words" />
+          </FormField>
+        </View>
+        <View className="flex-1">
+          <FormField name="neighborhood" control={control} label={t('profile.neighborhoodLabel')}>
+            <Input autoCapitalize="words" />
+          </FormField>
+        </View>
+      </View>
+
+      <FormField name="bio" control={control} label={t('profile.bioLabel')}>
+        <TextArea placeholder={t('profile.bioPlaceholder')} />
       </FormField>
 
       <View className="flex-row gap-2.5">
@@ -91,13 +112,17 @@ export function ProfileForm({ profile }: ProfileFormProps) {
           {t('profile.phoneHelp')}
         </Text>
       </View>
-
-      <Button
-        title={t('common.save')}
-        onPress={onSubmit}
-        loading={updateProfile.isPending || location.status === 'loading'}
-        fullWidth
-      />
     </View>
+  );
+
+  return children(
+    body,
+    <Button
+      title={t('profile.saveAction')}
+      size="lg"
+      onPress={onSubmit}
+      loading={updateProfile.isPending || location.status === 'loading'}
+      fullWidth
+    />
   );
 }

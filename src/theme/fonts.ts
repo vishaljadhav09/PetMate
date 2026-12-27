@@ -6,14 +6,14 @@
  * rather than a `fontWeight` on a single family.
  *
  * - `display*` (Fraunces): headings and pet names
- * - `regular`..`bold` (Work Sans): everything else
+ * - `regular`..`bold` (Plus Jakarta Sans): everything else
  */
 export const FONTS = {
-  regular: 'WorkSans_400Regular',
-  medium: 'WorkSans_500Medium',
-  semiBold: 'WorkSans_600SemiBold',
-  bold: 'WorkSans_700Bold',
-  light: 'WorkSans_400Regular',
+  regular: 'PlusJakartaSans_400Regular',
+  medium: 'PlusJakartaSans_500Medium',
+  semiBold: 'PlusJakartaSans_600SemiBold',
+  bold: 'PlusJakartaSans_700Bold',
+  light: 'PlusJakartaSans_400Regular',
   displayRegular: 'Fraunces_400Regular',
   display: 'Fraunces_600SemiBold',
   displayBold: 'Fraunces_700Bold',

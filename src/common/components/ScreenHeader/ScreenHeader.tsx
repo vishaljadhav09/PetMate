@@ -16,10 +16,16 @@ import type { ScreenHeaderProps } from './ScreenHeader.types';
  * <ScreenHeader title={pet.name} onBack={router.back} right={<IconButton ... />} />
  * ```
  */
-export function ScreenHeader({ title, subtitle, onBack, right }: ScreenHeaderProps) {
+export function ScreenHeader({
+  title,
+  subtitle,
+  onBack,
+  right,
+  divider = true,
+  align = 'center',
+}: ScreenHeaderProps) {
   const { t } = useTranslation();
-
-  styles.useVariants({ hasSubtitle: !!subtitle });
+  styles.useVariants({ divider, align });
 
   if (onBack) {
     return (
@@ -48,14 +54,17 @@ export function ScreenHeader({ title, subtitle, onBack, right }: ScreenHeaderPro
 
   return (
     <View style={styles.root}>
-      <Text variant="h1" style={styles.title} accessibilityRole="header">
-        {title}
-      </Text>
-      {!!subtitle && (
-        <Text variant="body" style={styles.subtitle}>
-          {subtitle}
+      <View style={styles.titleBlock}>
+        <Text variant="h1" style={styles.title} accessibilityRole="header">
+          {title}
         </Text>
-      )}
+        {!!subtitle && (
+          <Text variant="body" style={styles.subtitle}>
+            {subtitle}
+          </Text>
+        )}
+      </View>
+      {right}
     </View>
   );
 }

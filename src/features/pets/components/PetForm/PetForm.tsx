@@ -1,18 +1,23 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
+import type { ReactElement } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import {
   Button,
+  Checkbox,
   FormField,
+  Icon,
   Input,
   Notice,
+  SegmentedControl,
   Select,
   Switch,
   Text,
   TextArea,
+  PressableSurface,
 } from '@/common/components';
 import { useCurrentLocation } from '@/hooks/useCurrentLocation';
 import type { Coordinates } from '@/hooks/useCurrentLocation';
@@ -22,12 +27,25 @@ import { friendlyError } from '@/utils/friendlyError';
 import { useCreatePet, useSavePetAddress, useUpdatePet } from '../../hooks/usePets';
 import { petSchema } from '../../schemas/petSchema';
 import type { PetFormData } from '../../schemas/petSchema';
-import { pickImage, uploadCertificate } from '../../services/photoService';
-import type { CreatePetData, PetGender, PetSpecies, StudTermsType } from '../../types';
+import { pickImage, removeCertificate, uploadCertificate } from '../../services/photoService';
+import type {
+  BreedingStatus,
+  CreatePetData,
+  PetGender,
+  PetSpecies,
+  StudTermsType,
+} from '../../types';
+import {
+  ageLabel,
+  BREEDING_MIN_AGE_MONTHS,
+  isBreedingEligible,
+} from '../../utils/breedingEligibility';
 import { BreedField } from '../BreedField';
 import { PhotoPicker } from '../PhotoPicker';
+import { ChoiceGroup } from './ChoiceGroup';
+import { styles } from './PetForm.styles';
 
-const SPECIES_OPTIONS: PetSpecies[] = ['dog', 'cat', 'bird', 'rabbit', 'horse', 'other'];
+const SPECIES_OPTIONS: PetSpecies[] = ['dog', 'cat', 'rabbit', 'bird', 'horse', 'other'];
 const GENDER_OPTIONS: PetGender[] = ['male', 'female'];
 const STUD_TERMS_OPTIONS: StudTermsType[] = ['fixedFee', 'negotiable', 'pickOfLitter', 'free'];
 
@@ -43,6 +61,9 @@ const EMPTY_DEFAULTS: PetFormData = {
   description: '',
   studTermsType: 'negotiable',
   studFeeAmount: '',
+  weightKg: '',
+  coatColor: '',
+  certificateShared: false,
   addressLine: '',
   city: '',
   state: '',
@@ -59,17 +80,23 @@ export interface PetFormProps {
   mode: 'create' | 'edit';
   petId?: string;
   defaultValues?: Partial<PetFormData>;
-  /** True when a certificate is already stored for this pet (edit mode). */
-  hasCertificate?: boolean;
+  /** The certificate already stored for this pet (edit mode). */
+  certificatePath?: string;
+  /** The stored status (edit mode), so turning matching off keeps "resting" or "matched". */
+  breedingStatus?: BreedingStatus;
   onSuccess: () => void;
+  /** Places the fields and the pinned submit button, e.g. in a sheet. */
+  children: (body: ReactElement, footer: ReactElement) => ReactElement;
 }
 
 export function PetForm({
   mode,
   petId,
   defaultValues,
-  hasCertificate = false,
+  certificatePath,
+  breedingStatus = 'not_available',
   onSuccess,
+  children,
 }: PetFormProps) {
   const { t } = useTranslation();
   const userId = useAuthStore((s) => s.user?.id);
@@ -101,6 +128,7 @@ export function PetForm({
   };
 
   const onSubmit = handleSubmit(async (values) => {
+    const pausedStatus = breedingStatus === 'available' ? 'not_available' : breedingStatus;
     // The listing sits at the address the owner entered, not wherever their phone happens to be.
     // Device GPS is only a fallback when the address can't be geocoded. Edit mode keeps the
     // stored location unless the address changed.
@@ -147,7 +175,10 @@ export function PetForm({
       hipScore: values.hipScore?.trim() || undefined,
       litterRef: values.litterRef?.trim() || undefined,
       ownerAttestsBreedingReady: values.ownerAttestsBreedingReady,
-      availableForMatching: values.availableForMatching,
+      breedingStatus: values.availableForMatching ? 'available' : pausedStatus,
+      weightKg: values.weightKg ? Number(values.weightKg) : undefined,
+      coatColor: values.coatColor?.trim() || undefined,
+      certificateShared: values.certificateShared,
     };
 
     try {
@@ -174,8 +205,14 @@ export function PetForm({
 
       if (certificateUri && userId && savedPetId) {
         try {
-          const certificatePath = await uploadCertificate(userId, savedPetId, certificateUri);
-          await updatePet.mutateAsync({ id: savedPetId, data: { certificatePath } });
+          const uploadedPath = await uploadCertificate(userId, savedPetId, certificateUri);
+          await updatePet.mutateAsync({
+            id: savedPetId,
+            data: { certificatePath: uploadedPath },
+          });
+          if (certificatePath) {
+            await removeCertificate(certificatePath).catch(() => undefined);
+          }
         } catch {
           Toast.show({ type: 'error', text1: t('petForm.certificateUploadFailed') });
         }
@@ -193,6 +230,30 @@ export function PetForm({
       });
     }
   });
+
+  let ageNotice = null;
+  const dateOfBirth = watch('dateOfBirth');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) && !Number.isNaN(Date.parse(dateOfBirth))) {
+    const age = ageLabel(dateOfBirth);
+    const eligible = isBreedingEligible({ species, dateOfBirth });
+    ageNotice = (
+      <View style={[styles.age, !eligible && styles.ageWarning]}>
+        <Icon
+          name={eligible ? 'checkmark-circle-outline' : 'warning-outline'}
+          size={15}
+          variant={eligible ? 'primary' : 'accent'}
+        />
+        <Text style={[styles.ageText, !eligible && styles.ageTextWarning]}>
+          <Text
+            style={[styles.ageText, styles.ageLabel, !eligible && styles.ageTextWarning]}
+          >{`${t('petForm.ageLabel', { years: age.years, months: age.months })} · `}</Text>
+          {t(eligible ? 'petForm.ageOk' : 'petForm.ageTooYoung', {
+            months: BREEDING_MIN_AGE_MONTHS[species],
+          })}
+        </Text>
+      </View>
+    );
+  }
 
   const studTermsField = (
     <Controller
@@ -212,55 +273,47 @@ export function PetForm({
     />
   );
 
-  return (
-    <View className="gap-3">
-      <Controller
-        name="photos"
-        control={control}
-        render={({ field: { value, onChange } }) => (
-          <PhotoPicker value={value} onChange={onChange} />
-        )}
-      />
-
+  const body = (
+    <View className="gap-3.5">
       <FormField name="name" control={control} label={t('petForm.nameLabel')}>
         <Input placeholder={t('petForm.namePlaceholder')} />
       </FormField>
 
-      <View className="flex-row gap-2.5">
-        <View className="flex-1">
-          <Controller
-            name="species"
-            control={control}
-            render={({ field: { value, onChange } }) => (
-              <Select
-                label={t('petForm.speciesLabel')}
-                value={value}
-                onChange={(next) => {
-                  if (next === value) return;
-                  onChange(next as PetSpecies);
-                  // A breed from the previous species no longer applies.
-                  setValue('breed', '');
-                }}
-                options={SPECIES_OPTIONS.map((option) => ({
-                  label: t(`pets.species.${option}`),
-                  value: option,
-                }))}
-                error={
-                  errors.species?.message
-                    ? translateDynamicKey(t, errors.species.message)
-                    : undefined
-                }
-              />
-            )}
+      <Controller
+        name="species"
+        control={control}
+        render={({ field: { value, onChange } }) => (
+          <ChoiceGroup
+            label={t('petForm.speciesLabel')}
+            columns={3}
+            value={value}
+            onChange={(next) => {
+              if (next === value) return;
+              onChange(next);
+              // A breed from the previous species no longer applies.
+              setValue('breed', '');
+            }}
+            options={SPECIES_OPTIONS.map((option) => ({
+              label: t(`pets.species.${option}`),
+              value: option,
+            }))}
+            error={
+              errors.species?.message ? translateDynamicKey(t, errors.species.message) : undefined
+            }
           />
-        </View>
-        <View className="flex-1">
+        )}
+      />
+
+      <BreedField key={species} control={control} species={species} />
+
+      <View style={styles.pair}>
+        <View style={styles.pairCell}>
+          <Text style={styles.choiceLabel}>{t('petForm.genderLabel')}</Text>
           <Controller
             name="gender"
             control={control}
             render={({ field: { value, onChange } }) => (
-              <Select
-                label={t('petForm.genderLabel')}
+              <SegmentedControl
                 value={value}
                 onChange={(next) => onChange(next as PetGender)}
                 options={GENDER_OPTIONS.map((option) => ({
@@ -271,13 +324,113 @@ export function PetForm({
             )}
           />
         </View>
+        <View style={styles.pairCell}>
+          <FormField name="dateOfBirth" control={control} label={t('petForm.dobLabel')}>
+            <Input placeholder={t('petForm.dobPlaceholder')} />
+          </FormField>
+        </View>
       </View>
 
-      <BreedField key={species} control={control} species={species} />
+      {ageNotice}
 
-      <FormField name="dateOfBirth" control={control} label={t('petForm.dobLabel')}>
-        <Input placeholder={t('petForm.dobPlaceholder')} helperText={t('petForm.dobHelperText')} />
-      </FormField>
+      <View className="flex-row gap-2.5">
+        <View className="flex-1">
+          <FormField name="weightKg" control={control} label={t('petForm.weightLabel')}>
+            <Input placeholder={t('petForm.weightPlaceholder')} keyboardType="decimal-pad" />
+          </FormField>
+        </View>
+        <View className="flex-1">
+          <FormField name="coatColor" control={control} label={t('petForm.coatLabel')}>
+            <Input placeholder={t('petForm.coatPlaceholder')} autoCapitalize="words" />
+          </FormField>
+        </View>
+      </View>
+
+      <View style={styles.group}>
+        <View style={styles.groupRow}>
+          <Controller
+            name="vaccinationUpToDate"
+            control={control}
+            render={({ field: { value, onChange } }) => (
+              <Switch
+                compact
+                label={t('petForm.vaccinationLabel')}
+                value={value}
+                onValueChange={onChange}
+              />
+            )}
+          />
+        </View>
+        <View style={[styles.groupRow, styles.groupDivider]}>
+          <Controller
+            name="pedigreeCertified"
+            control={control}
+            render={({ field: { value, onChange } }) => (
+              <Switch
+                compact
+                label={t('petForm.pedigreeLabel')}
+                value={value}
+                onValueChange={onChange}
+              />
+            )}
+          />
+        </View>
+      </View>
+
+      {pedigreeCertified && (
+        <FormField
+          name="registrationNumber"
+          control={control}
+          label={t('petForm.registrationNumberLabel')}
+        >
+          <Input placeholder={t('petForm.registrationNumberPlaceholder')} />
+        </FormField>
+      )}
+
+      <View className="gap-1.5">
+        <PressableSurface
+          style={styles.upload}
+          onPress={handlePickCertificate}
+          accessibilityRole="button"
+        >
+          <Icon name="cloud-upload-outline" size={15} variant="primary" />
+          <Text style={styles.uploadText} numberOfLines={1}>
+            {t('petForm.certificateLabel')}
+          </Text>
+          <Text style={styles.uploadAction}>
+            {certificateUri || certificatePath
+              ? t('petForm.certificateReplace')
+              : t('petForm.certificateAdd')}
+          </Text>
+        </PressableSurface>
+        <Text variant="caption" color="secondary">
+          {t('petForm.certificateHelp')}
+        </Text>
+        {certificateUri && <Notice message={t('petForm.certificateSelected')} tone="success" />}
+        {!!(certificateUri || certificatePath) && (
+          <Controller
+            name="certificateShared"
+            control={control}
+            render={({ field: { value, onChange } }) => (
+              <Switch
+                compact
+                label={t('petForm.shareCertificateLabel')}
+                description={t('petForm.shareCertificateHelp')}
+                value={value}
+                onValueChange={onChange}
+              />
+            )}
+          />
+        )}
+      </View>
+
+      <Controller
+        name="photos"
+        control={control}
+        render={({ field: { value, onChange } }) => (
+          <PhotoPicker value={value} onChange={onChange} />
+        )}
+      />
 
       {studTermsType === 'fixedFee' ? (
         <View className="flex-row gap-2.5">
@@ -300,34 +453,6 @@ export function PetForm({
         <TextArea placeholder={t('petForm.descriptionPlaceholder')} />
       </FormField>
 
-      <View>
-        <Controller
-          name="vaccinationUpToDate"
-          control={control}
-          render={({ field: { value, onChange } }) => (
-            <Switch label={t('petForm.vaccinationLabel')} value={value} onValueChange={onChange} />
-          )}
-        />
-
-        <Controller
-          name="pedigreeCertified"
-          control={control}
-          render={({ field: { value, onChange } }) => (
-            <Switch label={t('petForm.pedigreeLabel')} value={value} onValueChange={onChange} />
-          )}
-        />
-      </View>
-
-      {pedigreeCertified && (
-        <FormField
-          name="registrationNumber"
-          control={control}
-          label={t('petForm.registrationNumberLabel')}
-        >
-          <Input placeholder={t('petForm.registrationNumberPlaceholder')} />
-        </FormField>
-      )}
-
       <FormField name="lastVetCheckup" control={control} label={t('petForm.lastVetCheckupLabel')}>
         <Input placeholder={t('petForm.dobPlaceholder')} helperText={t('petForm.dobHelperText')} />
       </FormField>
@@ -342,26 +467,6 @@ export function PetForm({
           helperText={t('petForm.litterRefHelp')}
         />
       </FormField>
-
-      <View className="gap-1.5">
-        <Text variant="label" color="secondary">
-          {t('petForm.certificateLabel')}
-        </Text>
-        <Text variant="caption" color="secondary">
-          {t('petForm.certificateHelp')}
-        </Text>
-        <Button
-          title={
-            certificateUri || hasCertificate
-              ? t('petForm.certificateReplace')
-              : t('petForm.certificateAdd')
-          }
-          variant="secondary"
-          size="sm"
-          onPress={handlePickCertificate}
-        />
-        {certificateUri && <Notice message={t('petForm.certificateSelected')} tone="success" />}
-      </View>
 
       <FormField name="addressLine" control={control} label={t('petForm.addressLineLabel')}>
         <Input
@@ -427,14 +532,16 @@ export function PetForm({
             />
           )}
         />
+      </View>
 
+      <View>
         {availableForMatching && (
           <Controller
             name="ownerAttestsBreedingReady"
             control={control}
             render={({ field: { value, onChange }, fieldState: { error } }) => (
               <View className="gap-1">
-                <Switch label={t('petForm.attestLabel')} value={value} onValueChange={onChange} />
+                <Checkbox label={t('petForm.attestLabel')} checked={value} onChange={onChange} />
                 {error?.message && (
                   <Notice tone="error" message={translateDynamicKey(t, error.message)} />
                 )}
@@ -443,13 +550,17 @@ export function PetForm({
           />
         )}
       </View>
-
-      <Button
-        title={mode === 'create' ? t('petForm.submit') : t('petForm.submitEdit')}
-        onPress={onSubmit}
-        loading={isSaving}
-        fullWidth
-      />
     </View>
+  );
+
+  return children(
+    body,
+    <Button
+      title={mode === 'create' ? t('petForm.submit') : t('petForm.submitEdit')}
+      size="lg"
+      onPress={onSubmit}
+      loading={isSaving}
+      fullWidth
+    />
   );
 }

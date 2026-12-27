@@ -46,6 +46,22 @@ export async function createPet(data: CreatePetData): Promise<Pet> {
   return mapPetRow(row);
 }
 
+/** Removes the listing and its private certificate. Requests for the pet cascade in the database. */
+export async function deletePet(id: string): Promise<void> {
+  const client = requireSupabase();
+  const { data: row, error } = await client
+    .from('pets')
+    .delete()
+    .eq('id', id)
+    .select('certificate_url')
+    .single();
+  if (error) throw error;
+  // Best effort: the pet is already gone, so a leftover file must not fail the delete.
+  if (row.certificate_url) {
+    await client.storage.from('pet-certificates').remove([row.certificate_url]);
+  }
+}
+
 export async function updatePet(id: string, data: UpdatePetData): Promise<Pet> {
   const client = requireSupabase();
   const { data: row, error } = await client
@@ -87,7 +103,7 @@ export async function fetchPetOwner(ownerId: string): Promise<PetOwner> {
   const client = requireSupabase();
   const { data, error } = await client
     .from('profiles')
-    .select('id, name, city, verified_owner, rating_avg, rating_count')
+    .select('id, name, city, neighborhood, verified_owner, rating_avg, rating_count')
     .eq('id', ownerId)
     .single();
   if (error) throw error;
@@ -96,6 +112,7 @@ export async function fetchPetOwner(ownerId: string): Promise<PetOwner> {
     name: data.name,
     phone: '',
     city: data.city ?? '',
+    neighborhood: data.neighborhood ?? '',
     verifiedOwner: data.verified_owner,
     ratingAverage: data.rating_avg,
     ratingCount: data.rating_count,

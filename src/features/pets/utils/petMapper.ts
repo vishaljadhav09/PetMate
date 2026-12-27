@@ -30,6 +30,8 @@ export function mapPetRow(row: PetRow): Pet {
     pedigreeCertified: row.pedigree_certified,
     registrationNumber: row.registration_number ?? undefined,
     description: row.description ?? '',
+    weightKg: row.weight_kg ?? undefined,
+    coatColor: row.coat_color ?? undefined,
     studTerms: {
       type: STUD_TYPE_FROM_DB[row.stud_fee_type],
       feeAmount: row.stud_fee ?? undefined,
@@ -39,6 +41,7 @@ export function mapPetRow(row: PetRow): Pet {
     lastVetCheckup: row.last_vet_checkup ?? undefined,
     hipScore: row.hip_score ?? undefined,
     certificatePath: row.certificate_url ?? undefined,
+    certificateShared: row.certificate_shared,
     litterRef: row.litter_ref ?? undefined,
     ownerAttestsBreedingReady: row.owner_attests_breeding_ready,
     lat: row.lat ?? undefined,
@@ -46,6 +49,7 @@ export function mapPetRow(row: PetRow): Pet {
     verified: row.verified,
     approved: row.approved,
     hidden: row.hidden,
+    breedingStatus: row.breeding_status,
     availableForMatching: row.breeding_status === 'available',
     createdAt: row.created_at.slice(0, 10),
   };
@@ -83,9 +87,10 @@ function mapShared(data: UpdatePetData): TablesUpdate<'pets'> {
   if (data.ownerAttestsBreedingReady !== undefined) {
     update.owner_attests_breeding_ready = data.ownerAttestsBreedingReady;
   }
-  if (data.availableForMatching !== undefined) {
-    update.breeding_status = data.availableForMatching ? 'available' : 'not_available';
-  }
+  if (data.breedingStatus !== undefined) update.breeding_status = data.breedingStatus;
+  if ('weightKg' in data) update.weight_kg = data.weightKg ?? null;
+  if ('coatColor' in data) update.coat_color = data.coatColor ?? null;
+  if (data.certificateShared !== undefined) update.certificate_shared = data.certificateShared;
   if (data.location !== undefined) update.location = toLocation(data.location);
   return update;
 }

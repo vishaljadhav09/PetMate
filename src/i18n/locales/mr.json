@@ -26,14 +26,12 @@
     "title": "शोधा",
     "subtitle": "तुमच्या जवळचे सुसंगत पाळीव प्राणी, जाती आणि विरुद्ध लिंगानुसार निवडलेले.",
     "distanceAway": "{{distance}} किमी अंतरावर",
-    "resultCount_one": "जवळ {{count}} सुसंगत पाळीव प्राणी",
-    "resultCount_other": "जवळ {{count}} सुसंगत पाळीव प्राणी",
-    "emptyTitle": "जवळ अजून कोणतेही पाळीव प्राणी नाहीत",
-    "emptyMessage": "अधिक मालक PetMate वर आल्यावर पुन्हा तपासा.",
+    "emptyTitle": "तुमच्या फिल्टरशी जुळणारे पाळीव प्राणी नाहीत",
+    "emptyMessage": "शोध त्रिज्या वाढवा किंवा फिल्टर रीसेट करा.",
     "noEligiblePetsTitle": "पाहण्यासाठी प्रजननयोग्य वयाचा प्राणी जोडा",
     "noEligiblePetsMessage": "शोध तुमच्या स्वतःच्या पात्र प्राण्याशी जुळवला जातो — पाहण्यास सुरुवात करण्यासाठी एक जोडा.",
     "matchingForLabel": "यांच्यासाठी जोडी शोधत आहात",
-    "searchPlaceholder": "जात शोधा",
+    "searchPlaceholder": "जात किंवा परिसर शोधा...",
     "radiusLabel": "शोध त्रिज्या",
     "radiusOption": "{{km}} किमी",
     "approximateNote": "मालकांच्या गोपनीयतेसाठी ठिकाणे अंदाजे (सुमारे ५०० मीटर) दाखवली जातात.",
@@ -58,20 +56,24 @@
       },
       "sameBreedOnly": {
         "title": "फक्त समान जात ({{breed}})",
-        "description": "फक्त तंतोतंत जुळणाऱ्या जाती दाखवा"
+        "description": "फक्त अगदी तीच जात"
       },
       "verifiedOnly": {
         "title": "फक्त पडताळलेले प्रोफाइल",
-        "description": "प्रशासकाने तपासलेले आरोग्य प्रमाणपत्र किंवा वंशावळ कागदपत्रे"
+        "description": "अ‍ॅडमिनने तपासलेली पशुवैद्यकीय कागदपत्रे"
       },
       "vaccinatedOnly": {
         "title": "लसीकरण अद्ययावत",
-        "description": "मालकाने प्रमाणित केलेली चालू वार्षिक लसीकरणे"
+        "description": "मालकाने प्रमाणित केलेले वार्षिक बूस्टर"
       },
       "pedigreeOnly": {
-        "title": "वंशावळ नोंदणीकृत",
-        "description": "नोंदणी क्रमांक नोंदवलेला असावा"
-      }
+        "title": "KCI / वंशावळ नोंदणीकृत",
+        "description": "नोंदणी क्रमांकासह"
+      },
+      "showResults_one": "{{count}} सुसंगत पाळीव प्राणी दाखवा",
+      "showResults_other": "{{count}} सुसंगत पाळीव प्राणी दाखवा",
+      "withinKm": "{{km}} किमी आत",
+      "studFee": "स्टड फी"
     },
     "savedFilter": "जतन केलेले ({{count}})",
     "view": {
@@ -81,7 +83,27 @@
     "map": {
       "label": "तुमच्या जवळील {{count}} पाळीव प्राणी दाखवणारा नकाशा",
       "radiusCaption": "{{km}} किमी आत"
-    }
+    },
+    "subtitleNear": "{{place}} जवळचे सुसंगत {{species}}, प्रजाती आणि विरुद्ध लिंगानुसार निवडलेले.",
+    "speciesPlural": {
+      "dog": "कुत्रे",
+      "cat": "मांजरी",
+      "bird": "पक्षी",
+      "rabbit": "ससे",
+      "horse": "घोडे",
+      "other": "पाळीव प्राणी"
+    },
+    "resultCount_one": "{{count}} सुसंगत पाळीव प्राणी",
+    "resultCount_other": "{{count}} सुसंगत पाळीव प्राणी",
+    "privacyZone": "~५०० मी गोपनीयता क्षेत्र",
+    "viewProfile": "प्रोफाइल पहा",
+    "quick": {
+      "verified": "सत्यापित",
+      "vaccinated": "लसीकरण झालेले",
+      "sameBreed": "समान जात",
+      "saved": "जतन केलेले"
+    },
+    "resetFilters": "फिल्टर रीसेट करा"
   },
   "pets": {
     "species": {
@@ -136,18 +158,35 @@
     "hiddenListing": "लपवलेले",
     "verifiedPet": "सत्यापित",
     "pedigreeShort": "वंशावळ",
-    "feeAmount": "₹{{amount}}"
+    "feeAmount": "₹{{amount}}",
+    "unregistered": "नोंदणी नाही",
+    "vaccinesNeeded": "लसीकरण आवश्यक"
   },
   "myPets": {
     "title": "माझे पाळीव प्राणी",
     "subtitle": "तुम्ही सांभाळत असलेले प्रोफाइल. प्रजननाची पात्रता वयानुसार आपोआप तपासली जाते.",
     "emptyTitle": "तुम्ही अजून प्राणी जोडलेला नाही",
     "emptyMessage": "सुसंगत जोड्या शोधण्यासाठी तुमच्या प्राण्याचे प्रोफाइल जोडा.",
-    "addPet": "प्राणी जोडा"
+    "addPet": "प्राणी जोडा",
+    "subtitleCounts": "{{total}} पाळीव प्राणी · {{available}} उपलब्ध · {{verified}} पडताळलेले",
+    "addPetShort": "प्राणी जोडा",
+    "statusTitle": "{{name}} ची स्थिती",
+    "status": {
+      "available": "उपलब्ध",
+      "paused": "थांबवले",
+      "resting": "विश्रांती",
+      "matched": "जोडी जुळली"
+    },
+    "editProfile": "प्रोफाइल संपादित करा",
+    "vetDocVerified": "पशुवैद्य दस्तऐवज पडताळले",
+    "docUploaded": "दस्तऐवज अपलोड केले",
+    "addVetDoc": "+ पशुवैद्य दस्तऐवज जोडा",
+    "matches": "जुळणी",
+    "hidden": "लपवलेले"
   },
   "petForm": {
-    "addTitle": "प्राणी जोडा",
-    "editTitle": "प्राणी संपादित करा",
+    "addTitle": "पाळीव प्राण्याचे प्रोफाइल जोडा",
+    "editTitle": "{{name}} संपादित करा",
     "nameLabel": "प्राण्याचे नाव",
     "namePlaceholder": "उदा. सिम्बा",
     "speciesLabel": "प्रजाती",
@@ -158,7 +197,7 @@
     "dobPlaceholder": "YYYY-MM-DD",
     "dobHelperText": "स्वरूप: YYYY-MM-DD",
     "vaccinationLabel": "लसीकरण अद्ययावत",
-    "pedigreeLabel": "वंशावळ प्रमाणित",
+    "pedigreeLabel": "पेडिग्री / KCI नोंदणीकृत",
     "registrationNumberLabel": "नोंदणी क्रमांक",
     "registrationNumberPlaceholder": "उदा. KCI118823",
     "descriptionLabel": "या प्राण्याबद्दल",
@@ -183,10 +222,10 @@
     "litterRefLabel": "पिल्लांच्या गटाचा संदर्भ",
     "litterRefPlaceholder": "ऐच्छिक",
     "litterRefHelp": "समान संदर्भ असलेल्या प्राण्यांना जवळच्या नात्याचा इशारा दाखवला जातो.",
-    "certificateLabel": "आरोग्य किंवा वंशावळीचे दस्तऐवज",
-    "certificateHelp": "खाजगी. फक्त तुम्ही आणि PetMate हे पाहू शकता. तुमचा सत्यापित बॅज तपासण्यासाठी वापरले जाते.",
-    "certificateAdd": "दस्तऐवजाचा फोटो निवडा",
-    "certificateReplace": "दस्तऐवजाचा फोटो बदला",
+    "certificateLabel": "पशुवैद्यकीय प्रमाणपत्र अपलोड करा",
+    "certificateHelp": "तुमचा पडताळणी बॅज तपासण्यासाठी वापरले जाते. तुम्ही शेअर केल्याशिवाय फक्त तुम्ही आणि PetMate ते पाहू शकता.",
+    "certificateAdd": "निवडा",
+    "certificateReplace": "बदला",
     "certificateSelected": "दस्तऐवज निवडला. जतन केल्यावर तो अपलोड होईल.",
     "certificateUploadFailed": "प्राणी जतन झाला, पण दस्तऐवज अपलोड झाला नाही. संपादनातून पुन्हा प्रयत्न करा.",
     "locationLabel": "स्थान",
@@ -206,7 +245,20 @@
     "addressNotFound": "हा पत्ता सापडला नाही. शहर, राज्य आणि पिनकोड तपासा किंवा तुमचे सध्याचे स्थान वापरा.",
     "breedSelectPlaceholder": "जात निवडा",
     "breedOther": "इतर (जात टाका)",
-    "breedCustomLabel": "जात टाका"
+    "breedCustomLabel": "जात टाका",
+    "ageOk": "प्रजननाचे किमान वय पूर्ण ({{months}}+ महिने).",
+    "ageTooYoung": "प्रजननाच्या किमान वयापेक्षा कमी ({{months}} महिने).",
+    "ageLabel": "वय: {{years}} वर्षे {{months}} महिने",
+    "deleteAction": "प्रोफाइल हटवा",
+    "deleteTitle": "{{name}} हटवायचे?",
+    "deleteMessage": "यामुळे प्रोफाइल, त्याच्या मॅच विनंत्या आणि त्यावरील रेटिंग काढली जातील. हे पूर्ववत करता येणार नाही.",
+    "deleteSuccess": "प्रोफाइल हटवली",
+    "weightLabel": "वजन (किलो)",
+    "weightPlaceholder": "उदा. २१",
+    "coatLabel": "केसांचा रंग",
+    "coatPlaceholder": "उदा. फिकट तपकिरी व पांढरा",
+    "shareCertificateLabel": "इतर मालकांना हे कागदपत्र पाहू द्या",
+    "shareCertificateHelp": "यात तुमचे नाव किंवा पत्ता असू शकतो."
   },
   "profile": {
     "title": "प्रोफाइल",
@@ -218,7 +270,7 @@
     "phoneLabel": "फोन",
     "petsListedLabel": "नोंदवलेले प्राणी",
     "viewMyPetsAction": "माझे प्राणी पहा",
-    "editTitle": "तुमचा तपशील",
+    "editTitle": "प्रोफाइल संपादित करा",
     "nameLabel": "नाव",
     "cityLabel": "शहर",
     "phonePlaceholder": "+919876543210",
@@ -247,19 +299,42 @@
       "title": "अलीकडील रेटिंग",
       "empty": "अजून रेटिंग नाहीत.",
       "anonymous": "मालक"
-    }
+    },
+    "subtitle": "मालकाची ओळख, विश्वास गुण आणि गोपनीयता सेटिंग्ज.",
+    "editAction": "संपादित करा",
+    "trustTitle": "विश्वास आणि प्राधान्ये",
+    "phoneNotSet": "फोन जोडलेला नाही",
+    "ownerDocs": "मालक आणि आरोग्य दस्तऐवज",
+    "discoveryArea": "शोध क्षेत्र",
+    "discoveryAreaHint": "~500 मी गोपनीयता क्षेत्र",
+    "savedShortlist": "जतन केलेली यादी",
+    "savedShortlistHint": "शोधमधून जतन केलेले प्राणी",
+    "statsReviews": "{{count}} पुनरावलोकने",
+    "statsVerified": "{{count}} पडताळलेले",
+    "statsMatches": "जुळणी",
+    "verifiedOwnerShort": "पडताळलेला मालक",
+    "activeStatus": "सक्रिय",
+    "ownerDocsHint": "{{count}} पडताळलेली प्रोफाइल",
+    "savedCount_one": "शोधमधून {{count}} पाळीव प्राणी जतन",
+    "savedCount_other": "शोधमधून {{count}} पाळीव प्राणी जतन",
+    "saveAction": "प्रोफाइल जतन करा",
+    "neighborhoodLabel": "परिसर",
+    "bioLabel": "तुमच्याबद्दल",
+    "bioPlaceholder": "तुमचे पाळीव प्राणी आणि भेट कशी ठरवायला आवडते",
+    "alertsTitle": "मॅच विनंती सूचना",
+    "alertsHint": "नवीन आमंत्रणांसाठी पुश सूचना"
   },
   "requests": {
     "title": "विनंत्या",
-    "subtitle": "तुम्हाला आलेल्या आणि तुम्ही पाठवलेल्या जोडीच्या विनंत्या.",
+    "subtitle": "तुम्हाला आलेली आणि तुम्ही पाठवलेली मॅच निमंत्रणे.",
     "tabs": {
       "inbox": "आलेल्या",
       "sent": "पाठवलेल्या"
     },
-    "emptyInboxTitle": "अजून कोणत्याही विनंत्या नाहीत",
-    "emptyInboxMessage": "इच्छुक मालकांच्या विनंत्या येथे दिसतील.",
-    "emptySentTitle": "तुम्ही अजून कोणतीही विनंती पाठवलेली नाही",
-    "emptySentMessage": "सुसंगत प्राणी शोधण्यासाठी 'शोधा' पाहा आणि विनंती पाठवा.",
+    "emptyInboxTitle": "अजून कोणतीही विनंती आलेली नाही",
+    "emptyInboxMessage": "मालकांनी संपर्क केल्यावर निमंत्रणे येथे दिसतील.",
+    "emptySentTitle": "अजून कोणतीही विनंती पाठवलेली नाही",
+    "emptySentMessage": "मालकांनी संपर्क केल्यावर निमंत्रणे येथे दिसतील.",
     "status": {
       "new": "नवीन",
       "accepted": "स्वीकारली",
@@ -267,7 +342,7 @@
       "completed": "पूर्ण",
       "cancelled": "रद्द"
     },
-    "acceptAction": "स्वीकारा",
+    "acceptAction": "विनंती स्वीकारा",
     "declineAction": "नाकारा",
     "completeAction": "पूर्ण म्हणून चिन्हांकित करा",
     "phoneRevealedLabel": "संपर्क: {{phone}}",
@@ -286,7 +361,16 @@
     "fromYourPet": "तुमच्या {{pet}} कडून",
     "sentOn": "पाठवले {{date}}",
     "ownedBy": "(मालक {{name}})",
-    "relativeWarning": "हे प्राणी जवळचे नातेवाईक असू शकतात (समान पिल्लांचा गट). भेटण्यापूर्वी तपासा."
+    "relativeWarning": "हे प्राणी जवळचे नातेवाईक असू शकतात (समान पिल्लांचा गट). भेटण्यापूर्वी तपासा.",
+    "privacyNote": "जुळणी विनंती स्वीकारेपर्यंत फोन नंबर लपलेले राहतात.",
+    "proposed": "प्रस्तावित {{date}}",
+    "contactUnlocked": "थेट संपर्क खुला झाला",
+    "copyNumber": "नंबर कॉपी करा",
+    "copied": "फोन नंबर कॉपी झाला!",
+    "agoMinutes": "{{value}} मि. पूर्वी",
+    "agoHours": "{{value}} तास पूर्वी",
+    "agoDays": "{{value}} दिवसांपूर्वी",
+    "justNow": "आत्ताच"
   },
   "petDetail": {
     "title": "प्राण्याचे प्रोफाइल",
@@ -302,10 +386,10 @@
     "sendRequestTitle": "जोडीची विनंती पाठवा",
     "sendFromLabel": "यांच्याकडून पाठवत आहात",
     "messageLabel": "संदेश",
-    "messagePlaceholder": "तुमच्या प्राण्याची ओळख करून द्या आणि तुम्हाला काय ठरवायचे आहे ते सांगा.",
-    "proposedDateLabel": "सुचवलेली तारीख (ऐच्छिक)",
+    "messagePlaceholder": "नमस्कार {{name}}, आधी पशुवैद्यकीय नोंदी शेअर करायला आवडेल...",
+    "proposedDateLabel": "पसंतीची भेटीची तारीख",
     "proposedDatePlaceholder": "YYYY-MM-DD",
-    "sendRequestSubmit": "विनंती पाठवा",
+    "sendRequestSubmit": "मॅच विनंती पाठवा",
     "requestSentSuccess": "जोडीची विनंती पाठवली.",
     "report": {
       "menuLabel": "हे प्रोफाइल रिपोर्ट करा",
@@ -326,9 +410,42 @@
     "approximate": "अंदाजे",
     "lastVetCheckup": "शेवटची पशुवैद्यकीय तपासणी",
     "hipScore": "हिप स्कोअर",
-    "requestFor": "{{name}} साठी विनंती",
-    "messageTo": "{{name}} यांना संदेश",
-    "sendRequestAction": "जोडीची विनंती पाठवा"
+    "requestFor": "{{name}} साठी मॅच विनंती",
+    "messageTo": "{{name}} साठी संदेश",
+    "sendRequestAction": "जोडीची विनंती पाठवा",
+    "matchingFor": "{{name}} साठी जोडी शोधत आहात",
+    "requestMatchFor": "{{name}} साठी जोडीची विनंती करा",
+    "docsVerified": "कागदपत्रे पडताळली",
+    "awayKm": "{{distance}} किमी अंतरावर",
+    "stats": {
+      "age": "वय",
+      "terms": "अटी",
+      "registry": "नोंदणी",
+      "notRegistered": "नोंदणी नाही",
+      "weight": "वजन",
+      "coat": "केसांचा रंग"
+    },
+    "temperamentTitle": "स्वभाव आणि टिपा",
+    "healthDisclosure": "आरोग्य आणि लसीकरण माहिती",
+    "vaccinationsLabel": "लसीकरण",
+    "vaccinationClaimed": "अद्ययावत",
+    "screeningLabel": "तपासणी निकाल",
+    "ageEligibilityLabel": "वय पात्रता",
+    "eligibleValue": "पात्र ({{age}})",
+    "notEligibleValue": "पात्र नाही ({{age}})",
+    "verifiedOwner": "पडताळलेले मालक",
+    "ratingShort": "{{average}} ({{count}})",
+    "reportAction": "हे प्रोफाइल नोंदवा",
+    "phoneSharedIf": "{{name}} यांनी स्वीकारल्यासच फोन नंबर शेअर होईल",
+    "notRelated": "{{mine}} आणि {{theirs}} यांचे पालक किंवा पिल्लांची बॅच एकच नाही, याची मी पुष्टी करतो.",
+    "offering": "{{name}} देत आहे",
+    "weightValue": "{{weight}} किलो",
+    "previewDoc": "कागदपत्र पहा",
+    "hideDoc": "कागदपत्र लपवा",
+    "certificateLabel": "पशुवैद्यकीय प्रमाणपत्र",
+    "certificateReviewed": "PetMate पडताळणी पथकाने तपासले आहे.",
+    "certificateNotReviewed": "मालकाने अपलोड केले आहे. PetMate ने अजून तपासलेले नाही.",
+    "certificateLoadFailed": "कागदपत्र लोड करता आले नाही."
   },
   "errorBoundary": {
     "title": "काहीतरी चुकले",
@@ -385,7 +502,11 @@
     "addressLineRequired": "कृपया पूर्ण पत्ता टाका",
     "addressLineMax": "पत्ता जास्तीत जास्त २०० अक्षरांचा असावा",
     "stateMax": "राज्य जास्तीत जास्त ६० अक्षरांचे असावे",
-    "pincodeInvalid": "वैध ६ अंकी पिनकोड टाका"
+    "pincodeInvalid": "वैध ६ अंकी पिनकोड टाका",
+    "weightInvalid": "वजन किलोमध्ये टाका",
+    "coatTooLong": "४० अक्षरांपेक्षा कमी ठेवा",
+    "neighborhoodTooLong": "८० अक्षरांपेक्षा कमी ठेवा",
+    "bioTooLong": "३०० अक्षरांपेक्षा कमी ठेवा"
   },
   "auth": {
     "brandName": "PetMate",
@@ -400,6 +521,8 @@
     "emptyTitle": "अजून कोणतेही प्राणी जतन केलेले नाहीत",
     "emptyMessage": "येथे जतन करण्यासाठी प्राण्यावरील हृदयाच्या चिन्हावर टॅप करा.",
     "add": "प्राणी जतन करा",
-    "remove": "जतन केलेल्यांमधून काढा"
+    "remove": "जतन केलेल्यांमधून काढा",
+    "addedToast": "निवडक यादीत जतन केले",
+    "removedToast": "निवडक यादीतून काढले"
   }
 }

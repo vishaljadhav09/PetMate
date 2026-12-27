@@ -11,7 +11,7 @@ export const styles = StyleSheet.create((theme) => ({
     variants: {
       variant: {
         primary: {
-          backgroundColor: theme.colors.brand.secondary,
+          backgroundColor: theme.colors.brand.primary,
         },
         accept: {
           backgroundColor: theme.colors.brand.primary,
@@ -20,6 +20,10 @@ export const styles = StyleSheet.create((theme) => ({
           backgroundColor: theme.colors.state.errorBg,
         },
         // Prototype's .btn-ghost: a white button with a hairline border.
+        // Quiet filled button for dismissive actions such as Decline.
+        neutral: {
+          backgroundColor: theme.colors.state.declineBg,
+        },
         secondary: {
           backgroundColor: theme.colors.background.surface,
           borderWidth: 1,
@@ -36,19 +40,19 @@ export const styles = StyleSheet.create((theme) => ({
       },
       size: {
         sm: {
+          minHeight: vs(32),
           paddingHorizontal: hs(12),
-          paddingVertical: vs(8),
-          borderRadius: hs(9),
+          borderRadius: hs(10),
         },
         md: {
+          minHeight: vs(44),
           paddingHorizontal: hs(16),
-          paddingVertical: vs(11),
-          borderRadius: hs(11),
+          borderRadius: hs(12),
         },
         lg: {
+          minHeight: vs(48),
           paddingHorizontal: hs(20),
-          paddingVertical: vs(14),
-          borderRadius: hs(11),
+          borderRadius: hs(12),
         },
       },
       fullWidth: {
@@ -58,21 +62,10 @@ export const styles = StyleSheet.create((theme) => ({
       },
       disabled: {
         true: {
-          opacity: 0.5,
+          opacity: 0.4,
         },
       },
     },
-    compoundVariants: [
-      // A disabled primary button turns flat grey instead of fading.
-      {
-        variant: 'primary',
-        disabled: true,
-        styles: {
-          backgroundColor: theme.colors.text.muted,
-          opacity: 1,
-        },
-      },
-    ],
   },
   label: {
     fontFamily: theme.fonts.semiBold,
@@ -87,6 +80,9 @@ export const styles = StyleSheet.create((theme) => ({
         decline: {
           color: theme.colors.state.error,
         },
+        neutral: {
+          color: theme.colors.text.muted,
+        },
         secondary: {
           color: theme.colors.text.primary,
         },
@@ -99,13 +95,13 @@ export const styles = StyleSheet.create((theme) => ({
       },
       size: {
         sm: {
-          fontSize: rf(12.5),
+          fontSize: rf(12),
         },
         md: {
-          fontSize: rf(13.5),
+          fontSize: rf(13),
         },
         lg: {
-          fontSize: rf(15),
+          fontSize: rf(14),
         },
       },
     },

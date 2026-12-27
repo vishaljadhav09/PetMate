@@ -1,30 +1,46 @@
 import { StyleSheet, type UnistylesVariants } from 'react-native-unistyles';
 import { hs, rf, vs } from '@/theme/metrics';
 
-// Field metrics match the prototype's shared input rule: 1px border, 10px radius,
-// 9/11 padding, 13.5px text. Select and SearchBar repeat the same numbers.
+// Field metrics follow the design handoff: 44px tall, 1px border, 12px radius, 14px text.
+// Select and SearchBar repeat the same numbers.
 export const styles = StyleSheet.create((theme) => ({
   wrapper: {
     gap: vs(5),
   },
   label: {
-    color: theme.colors.text.secondary,
+    fontFamily: theme.fonts.semiBold,
+    color: theme.colors.text.primary,
+    variants: {
+      size: {
+        sm: {
+          fontFamily: theme.fonts.medium,
+          fontSize: rf(11),
+          color: theme.colors.text.muted,
+        },
+        md: {},
+        lg: {},
+      },
+    },
   },
   inputContainer: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     backgroundColor: theme.colors.background.input,
-    borderRadius: hs(10),
+    borderRadius: hs(12),
     borderWidth: 1,
-    borderColor: theme.colors.border.default,
+    borderColor: theme.colors.border.input,
     gap: hs(8),
+    minHeight: vs(44),
     variants: {
       size: {
         sm: {
-          paddingHorizontal: hs(9),
+          minHeight: vs(40),
+          borderRadius: hs(10),
+          paddingHorizontal: hs(12),
+          backgroundColor: theme.colors.background.app,
         },
         md: {
-          paddingHorizontal: hs(11),
+          paddingHorizontal: hs(14),
         },
         lg: {
           paddingHorizontal: hs(14),
@@ -54,12 +70,12 @@ export const styles = StyleSheet.create((theme) => ({
     variants: {
       size: {
         sm: {
-          paddingVertical: vs(7),
-          fontSize: rf(12.5),
+          paddingVertical: vs(8),
+          fontSize: rf(12),
         },
         md: {
-          paddingVertical: vs(9),
-          fontSize: rf(13.5),
+          paddingVertical: vs(11),
+          fontSize: rf(14),
         },
         lg: {
           paddingVertical: vs(12),

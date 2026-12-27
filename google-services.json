@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "150301173234",
+    "project_id": "petmate-dev-1ecba",
+    "storage_bucket": "petmate-dev-1ecba.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:150301173234:android:f2040108a1ea09b99b776b",
+        "android_client_info": {
+          "package_name": "com.petmate.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBFtj-mudDf-osfbDizgvzocNT3Vk96OcY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

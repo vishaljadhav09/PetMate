@@ -2,13 +2,15 @@ import { StyleSheet } from 'react-native-unistyles';
 import { hs, rf, vs } from '@/theme/metrics';
 
 // A bottom sheet over a dimmed backdrop, as in the prototype's .modal-overlay / .modal-sheet.
-export const styles = StyleSheet.create((theme) => ({
+export const styles = StyleSheet.create((theme, rt) => ({
   backdrop: {
     flex: 1,
     justifyContent: 'flex-end' as const,
     backgroundColor: theme.colors.overlay.modal,
   },
+  // Fills the backdrop so the sheet's percentage max height has something to resolve against.
   keyboardAvoider: {
+    flex: 1,
     justifyContent: 'flex-end' as const,
   },
   sheet: {
@@ -17,13 +19,13 @@ export const styles = StyleSheet.create((theme) => ({
     maxHeight: '88%',
     alignSelf: 'center' as const,
     backgroundColor: theme.colors.background.modal,
-    borderTopLeftRadius: hs(22),
-    borderTopRightRadius: hs(22),
+    borderTopLeftRadius: hs(24),
+    borderTopRightRadius: hs(24),
   },
   sheetContent: {
     paddingTop: vs(18),
-    paddingHorizontal: hs(18),
-    paddingBottom: vs(22),
+    paddingHorizontal: hs(16),
+    paddingBottom: Math.max(rt.insets.bottom + vs(8), vs(22)),
   },
   head: {
     flexDirection: 'row' as const,
@@ -33,11 +35,15 @@ export const styles = StyleSheet.create((theme) => ({
   },
   title: {
     flex: 1,
+    fontFamily: theme.fonts.display,
     fontSize: rf(18),
     color: theme.colors.text.primary,
   },
   close: {
-    padding: hs(4),
+    width: hs(36),
+    height: hs(36),
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
   },
   closeGlyph: {
     fontSize: rf(20),
