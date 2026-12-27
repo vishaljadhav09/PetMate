@@ -532,5 +532,13 @@
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
     "chooseYear": "Choose year and month"
+  },
+  "onboarding": {
+    "profileTitle": "Set up your profile",
+    "profileSubtitle": "Step 1 of 2 · Tell other owners who you are",
+    "petTitle": "Add your pet",
+    "petSubtitle": "Step 2 of 2 · Needed to find matches",
+    "continue": "Continue",
+    "skip": "I'll do this later"
   }
 }

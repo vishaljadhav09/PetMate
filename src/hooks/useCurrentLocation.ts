@@ -11,17 +11,20 @@ export interface Coordinates {
 export type LocationStatus = 'idle' | 'loading' | 'granted' | 'denied' | 'error';
 
 /**
- * Asks for foreground location permission and reads the current position on demand.
+ * Reads the current position on demand: `request` shows the permission prompt if needed,
+ * `locate` only uses a permission that was already given.
  * `status === 'denied'` lets the UI fall back to a manual city entry.
  */
 export function useCurrentLocation() {
   const [coordinates, setCoordinates] = useState<Coordinates | null>(null);
   const [status, setStatus] = useState<LocationStatus>('idle');
 
-  const request = useCallback(async (): Promise<Coordinates | null> => {
+  const readPosition = useCallback(async (prompt: boolean): Promise<Coordinates | null> => {
     setStatus('loading');
     try {
-      const permission = await Location.requestForegroundPermissionsAsync();
+      const permission = prompt
+        ? await Location.requestForegroundPermissionsAsync()
+        : await Location.getForegroundPermissionsAsync();
       if (!permission.granted) {
         setStatus('denied');
         return null;
@@ -38,6 +41,9 @@ export function useCurrentLocation() {
       return null;
     }
   }, []);
+
+  const request = useCallback(() => readPosition(true), [readPosition]);
+  const locate = useCallback(() => readPosition(false), [readPosition]);
 
   /**
    * Resolves a typed address to coordinates, trying each query in turn (most precise first) and
@@ -77,5 +83,5 @@ export function useCurrentLocation() {
     [setFromQueries]
   );
 
-  return { coordinates, status, request, setFromCity, setFromAddress };
+  return { coordinates, status, request, locate, setFromCity, setFromAddress };
 }

@@ -7,7 +7,7 @@ import Toast from 'react-native-toast-message';
 import { Button, FormField, Input, Text, TextArea } from '@/common/components';
 import { useCurrentLocation } from '@/hooks/useCurrentLocation';
 import { useUpdateProfile } from '../../hooks/useProfile';
-import { profileSchema } from '../../schemas/profileSchema';
+import { onboardingProfileSchema, profileSchema } from '../../schemas/profileSchema';
 import type { ProfileFormData } from '../../schemas/profileSchema';
 import type { MyProfile, UpdateProfileData } from '../../types';
 
@@ -15,16 +15,26 @@ export interface ProfileFormProps {
   profile: MyProfile;
   /** Called after the profile was saved, e.g. to close the sheet the form is in. */
   onSaved?: () => void;
+  /** Makes the city mandatory (first sign-in). */
+  requireCity?: boolean;
+  /** Replaces the default save button text. */
+  submitLabel?: string;
   /** Places the fields and the pinned save button, e.g. in a sheet. */
   children: (body: ReactElement, footer: ReactElement) => ReactElement;
 }
 
-export function ProfileForm({ profile, onSaved, children }: ProfileFormProps) {
+export function ProfileForm({
+  profile,
+  onSaved,
+  requireCity = false,
+  submitLabel,
+  children,
+}: ProfileFormProps) {
   const { t } = useTranslation();
   const updateProfile = useUpdateProfile();
   const location = useCurrentLocation();
   const { control, handleSubmit } = useForm<ProfileFormData>({
-    resolver: zodResolver(profileSchema),
+    resolver: zodResolver(requireCity ? onboardingProfileSchema : profileSchema),
     defaultValues: {
       name: profile.name,
       addressLine: profile.addressLine,
@@ -76,7 +86,12 @@ export function ProfileForm({ profile, onSaved, children }: ProfileFormProps) {
 
       <View className="flex-row gap-2.5">
         <View className="flex-1">
-          <FormField name="city" control={control} label={t('profile.cityLabel')}>
+          <FormField
+            name="city"
+            control={control}
+            label={t('profile.cityLabel')}
+            required={requireCity}
+          >
             <Input autoCapitalize="words" />
           </FormField>
         </View>
@@ -118,7 +133,7 @@ export function ProfileForm({ profile, onSaved, children }: ProfileFormProps) {
   return children(
     body,
     <Button
-      title={t('profile.saveAction')}
+      title={submitLabel ?? t('profile.saveAction')}
       size="lg"
       onPress={onSubmit}
       loading={updateProfile.isPending || location.status === 'loading'}

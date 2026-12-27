@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import type { RefreshControlProps } from 'react-native';
 
 /** Props for the {@link ResponsiveList} component. */
 export interface ResponsiveListProps<T> {
@@ -21,6 +22,8 @@ export interface ResponsiveListProps<T> {
   onEndReached?: () => void;
   /** Rendered after the last item, e.g. a loading indicator. */
   footerComponent?: ReactElement;
+  /** Enables pull-to-refresh, e.g. `<QueryRefreshControl />`. */
+  refreshControl?: ReactElement<RefreshControlProps>;
   /** Space between rows. Defaults to `12`. */
   gap?: number;
 }

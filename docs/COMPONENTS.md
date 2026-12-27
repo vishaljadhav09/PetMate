@@ -1190,6 +1190,18 @@ Vertical list: one column on phones, two on tablets and wide web windows. Adds b
 
 ---
 
+### QueryRefreshControl
+
+**File:** `src/common/components/QueryRefreshControl/QueryRefreshControl.tsx`
+
+Pull-to-refresh that re-fetches every query in use. Pass it as `refreshControl` to `ResponsiveList`, `ScrollView` or `FlatList`. Does nothing on web.
+
+```typescript
+<ResponsiveList {...listProps} refreshControl={<QueryRefreshControl />} />
+```
+
+---
+
 ## Overlay Components
 
 ### Dialog

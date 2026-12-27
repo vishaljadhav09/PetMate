@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   EmptyState,
   Loading,
+  QueryRefreshControl,
   ResponsiveList,
   ScreenContainer,
   ScreenHeader,
@@ -43,6 +44,7 @@ export default function FavoritesScreen() {
             />
           )}
           withTabBar={false}
+          refreshControl={<QueryRefreshControl />}
           emptyComponent={
             <EmptyState
               glyph="🤍"

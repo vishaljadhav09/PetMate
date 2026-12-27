@@ -27,6 +27,7 @@ export function ResponsiveList<T>({
   withTabBar = true,
   onEndReached,
   footerComponent,
+  refreshControl,
   gap = 12,
 }: ResponsiveListProps<T>) {
   const columns = useResponsiveColumns();
@@ -39,6 +40,7 @@ export function ResponsiveList<T>({
       numColumns={columns}
       style={[styles.list, columns > 1 && styles.gutterReset]}
       data={data}
+      refreshControl={refreshControl}
       keyExtractor={keyExtractor}
       renderItem={({ item, index }) => (
         <View style={styles.cell(columns, gap)}>{renderItem(item, index)}</View>

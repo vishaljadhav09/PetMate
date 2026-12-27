@@ -34,6 +34,7 @@ export { Loading } from './Loading';
 export type { LoadingProps } from './Loading';
 export { Notice } from './Notice';
 export type { NoticeProps, NoticeTone } from './Notice';
+export { QueryRefreshControl } from './QueryRefreshControl';
 export { ProgressBar } from './ProgressBar';
 export type { ProgressBarProps, ProgressBarSize } from './ProgressBar';
 export { Skeleton } from './Skeleton';

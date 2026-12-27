@@ -9,11 +9,13 @@ import {
   Input,
   Loading,
   Notice,
+  QueryRefreshControl,
   ResponsiveList,
   ScreenContainer,
   ScreenHeader,
   Text,
 } from '@/common/components';
+import { usePermissionsStore } from '@/features/permissions/stores/permissionsStore';
 import { DiscoverSearchRow } from '@/features/pets/components/DiscoverSearchRow';
 import { DiscoveryMap } from '@/features/pets/components/DiscoveryMap';
 import { FilterSheet } from '@/features/pets/components/FilterSheet';
@@ -63,10 +65,12 @@ export default function DiscoverTab() {
   const debouncedBreed = useDebouncedValue(breedQuery);
   const debouncedDraft = useDebouncedValue(draftFilters, FILTER_PREVIEW_DELAY_MS);
 
-  const { request: requestLocation } = location;
+  // The startup prompts own the location dialog; wait for them, then read without asking again.
+  const permissionsAsked = usePermissionsStore((s) => s.askedForUserId !== null);
+  const { locate } = location;
   useEffect(() => {
-    requestLocation();
-  }, [requestLocation]);
+    if (permissionsAsked) locate();
+  }, [permissionsAsked, locate]);
 
   const eligibleOwnPets = useMemo(
     () => (myPets ?? []).filter((pet) => pet.availableForMatching && isBreedingEligible(pet)),
@@ -157,7 +161,8 @@ export default function DiscoverTab() {
     );
   }
 
-  const needsLocation = !origin && location.status !== 'loading';
+  const isLocating = location.status === 'idle' || location.status === 'loading';
+  const needsLocation = !origin && !isLocating;
   if (needsLocation) {
     return (
       <ScreenContainer contentWidth="wide" edges={[]}>
@@ -194,7 +199,7 @@ export default function DiscoverTab() {
     );
   }
 
-  const isLoading = nearby.isLoading || location.status === 'loading';
+  const isLoading = nearby.isLoading || isLocating;
 
   function openPet(petId: string) {
     // The profile query has no distance: only the nearby search knows where the user is.
@@ -313,6 +318,7 @@ export default function DiscoverTab() {
         }}
         footerComponent={nearby.isFetchingNextPage ? <Loading /> : undefined}
         emptyComponent={emptyComponent}
+        refreshControl={<QueryRefreshControl />}
       />
     </ScreenContainer>
   );

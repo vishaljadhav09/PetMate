@@ -8,6 +8,7 @@ import {
   Icon,
   Loading,
   Notice,
+  QueryRefreshControl,
   ScreenContainer,
   ScreenHeader,
   Switch,
@@ -73,6 +74,7 @@ export default function ProfileTab() {
       />
 
       <ScrollView
+        refreshControl={<QueryRefreshControl />}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingBottom: tabBarPadding }]}
       >

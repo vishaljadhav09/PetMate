@@ -7,6 +7,7 @@ import {
   EmptyState,
   Icon,
   Loading,
+  QueryRefreshControl,
   ResponsiveList,
   ScreenContainer,
   ScreenHeader,
@@ -45,6 +46,7 @@ export default function MyPetsTab() {
       <ResponsiveList
         data={list}
         gap={10}
+        refreshControl={<QueryRefreshControl />}
         keyExtractor={(pet) => pet.id}
         headerComponent={<View style={styles.listTop} />}
         renderItem={(pet) => (

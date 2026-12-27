@@ -6,6 +6,7 @@ import {
   EmptyState,
   Icon,
   Loading,
+  QueryRefreshControl,
   ResponsiveList,
   ScreenContainer,
   ScreenHeader,
@@ -72,6 +73,7 @@ export default function RequestsTab() {
       <ResponsiveList
         data={isLoading ? [] : list}
         keyExtractor={(request) => request.id}
+        refreshControl={<QueryRefreshControl />}
         headerComponent={<View style={styles.listTop} />}
         renderItem={(request) => <RequestCard request={request} direction={subtab} />}
         emptyComponent={

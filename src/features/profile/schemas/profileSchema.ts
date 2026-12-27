@@ -25,4 +25,9 @@ export const profileSchema = z.object({
     }),
 });
 
+/** First sign-in: the city is what makes a profile usable for finding matches. */
+export const onboardingProfileSchema = profileSchema.extend({
+  city: profileSchema.shape.city.min(1, 'validation.required'),
+});
+
 export type ProfileFormData = z.infer<typeof profileSchema>;

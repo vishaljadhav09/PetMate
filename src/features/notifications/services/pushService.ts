@@ -25,14 +25,11 @@ function getProjectId(): string | undefined {
   return env.easProjectId || fromConfig;
 }
 
-/**
- * Asks for permission, reads this device's Expo push token and saves it on the user's private
- * profile so the `send-push` function can reach them. Returns the token, or `null` when push
- * is unavailable (simulator, permission denied, missing project id).
- */
-export async function registerPushToken(userId: string): Promise<string | null> {
-  if (!supabase || !Device.isDevice) return null;
+/** Shows the notification prompt if needed. Returns whether pushes are allowed. */
+export async function requestPushPermission(): Promise<boolean> {
+  if (!Device.isDevice) return false;
 
+  // Android 13+ only shows the prompt once a channel exists.
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
       name: 'PetMate',
@@ -40,11 +37,18 @@ export async function registerPushToken(userId: string): Promise<string | null> 
     });
   }
 
-  let { status } = await Notifications.getPermissionsAsync();
-  if (status !== 'granted') {
-    status = (await Notifications.requestPermissionsAsync()).status;
-  }
-  if (status !== 'granted') return null;
+  const { status } = await Notifications.getPermissionsAsync();
+  if (status === 'granted') return true;
+  return (await Notifications.requestPermissionsAsync()).status === 'granted';
+}
+
+/**
+ * Asks for permission, reads this device's Expo push token and saves it on the user's private
+ * profile so the `send-push` function can reach them. Returns the token, or `null` when push
+ * is unavailable (simulator, permission denied, missing project id).
+ */
+export async function registerPushToken(userId: string): Promise<string | null> {
+  if (!supabase || !(await requestPushPermission())) return null;
 
   const projectId = getProjectId();
   if (!projectId) return null;
