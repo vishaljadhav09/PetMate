@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View, Pressable } from 'react-native';
 import { Icon } from '@/common/components/Icon';
 import { UniActivityIndicator, UniTextInput } from '@/common/components/uni';
+import { touchSlop } from '@/theme/metrics';
 import { styles } from './SearchBar.styles';
 import type { SearchBarProps } from './SearchBar.types';
 
@@ -62,7 +63,7 @@ export function SearchBar({
         value.length > 0 && (
           <Pressable
             onPress={handleClear}
-            hitSlop={8}
+            hitSlop={touchSlop(16)}
             accessibilityRole="button"
             accessibilityLabel="Clear search"
           >

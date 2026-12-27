@@ -37,6 +37,7 @@ export const darkColors: ThemeColors = {
     accent: '#F1AC45',
     link: '#A8BF95',
     linkHover: '#BFD2AE',
+    onImage: '#FFFFFF',
   },
 
   border: {
@@ -60,6 +61,9 @@ export const darkColors: ThemeColors = {
     inverse: '#151A14',
     accent: '#F1AC45',
     heart: '#F0847D',
+    onImage: '#FFFFFF',
+    onImageHeart: '#F0847D',
+    onImageVerified: '#86EFAC',
   },
 
   state: {
@@ -89,6 +93,8 @@ export const darkColors: ThemeColors = {
     focus: 'rgba(168, 191, 149, 0.2)',
     ripple: 'rgba(255, 255, 255, 0.2)',
     shadow: 'rgba(0, 0, 0, 0.5)',
+    imageControl: 'rgba(28, 25, 23, 0.6)',
+    imageHandle: 'rgba(255, 255, 255, 0.7)',
   },
 
   gradient: {
@@ -97,6 +103,7 @@ export const darkColors: ThemeColors = {
     accent: ['#3B4C39', '#F1AC45'],
     success: ['#4F6244', '#A8BF95'],
     highlight: ['#F1AC45', '#F4EADE'],
+    imageScrim: ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0.78)'],
   },
 
   shadow: {

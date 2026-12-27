@@ -61,7 +61,7 @@ export function ProfileForm({ profile, onSaved, children }: ProfileFormProps) {
 
   const body = (
     <View className="gap-3.5">
-      <FormField name="name" control={control} label={t('profile.nameLabel')}>
+      <FormField name="name" control={control} label={t('profile.nameLabel')} required>
         <Input autoCapitalize="words" />
       </FormField>
 

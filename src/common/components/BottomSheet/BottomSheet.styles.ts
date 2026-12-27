@@ -79,11 +79,12 @@ export const styles = StyleSheet.create((theme) => ({
   headerStart: {
     flex: 1,
   },
-  headerEnd: (filter: boolean) => ({
+  // Twice SHEET_HEADER_SLOP, so neighbouring touch areas meet without overlapping.
+  headerEnd: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
-    gap: filter ? hs(4) : hs(2),
-  }),
+    gap: 8,
+  },
   headerButton: {
     width: hs(36),
     height: hs(36),
@@ -91,17 +92,54 @@ export const styles = StyleSheet.create((theme) => ({
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
   },
+  hero: {
+    flexShrink: 0,
+  },
+  // Handle and controls float over the photo, which runs up to the sheet's rounded corners.
+  heroOverlay: {
+    position: 'absolute' as const,
+    top: 0,
+    start: 0,
+    end: 0,
+  },
+  heroHandleBar: {
+    alignItems: 'center' as const,
+    paddingTop: vs(10),
+  },
+  heroHandle: {
+    width: hs(40),
+    height: vs(4),
+    borderRadius: 999,
+    backgroundColor: theme.colors.overlay.imageHandle,
+  },
+  heroHeader: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    justifyContent: 'space-between' as const,
+    gap: hs(8),
+    paddingHorizontal: hs(16),
+  },
+  heroButton: {
+    backgroundColor: theme.colors.overlay.imageControl,
+  },
   body: {
     flexGrow: 0,
     flexShrink: 1,
   },
   // Without a footer the body sits against the bottom edge, so it takes the safe area.
-  bodyContent: (variant: 'form' | 'filter' | 'picker', bottomInset: number, surface: boolean) => {
+  bodyContent: (
+    variant: 'form' | 'filter' | 'picker',
+    bottomInset: number,
+    surface: boolean,
+    hero: boolean
+  ) => {
     const picker = variant === 'picker';
-    const padding = variant === 'filter' ? hs(20) : hs(16);
+    const padding = variant === 'filter' || hero ? hs(20) : hs(16);
+    let paddingTop = hero ? hs(16) : padding;
+    if (picker) paddingTop = 0;
     return {
       paddingHorizontal: padding,
-      paddingTop: picker ? 0 : padding,
+      paddingTop,
       paddingBottom: padding + bottomInset,
       // Picker rows: 8 apart on the cream sheet, 6 on the white one.
       gap: picker ? vs(surface ? 6 : 8) : 0,

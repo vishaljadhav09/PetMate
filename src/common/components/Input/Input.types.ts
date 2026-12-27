@@ -11,6 +11,8 @@ export interface InputProps extends TextInputProps {
   helperText?: string;
   /** Whether the input is disabled. Defaults to `false`. */
   disabled?: boolean;
+  /** Marks the label with "*" and tells screen readers the field is required. */
+  required?: boolean;
   /** Size variant controlling height and padding. Defaults to `'md'`. */
   size?: ComponentSize;
   /** Optional icon element rendered on the left side of the input. */

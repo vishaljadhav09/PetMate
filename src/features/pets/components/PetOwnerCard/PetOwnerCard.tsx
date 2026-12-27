@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Icon, Text } from '@/common/components';
 import type { PetOwner } from '../../types';
+import { ownerPlace } from '../../utils/ownerPlace';
 import { styles } from './PetOwnerCard.styles';
 
 export interface PetOwnerCardProps {
@@ -13,9 +14,7 @@ export interface PetOwnerCardProps {
 /** No phone number here by design — it's only revealed once a match request is accepted. */
 export function PetOwnerCard({ owner, city }: PetOwnerCardProps) {
   const { t } = useTranslation();
-  const place = owner.neighborhood
-    ? [owner.neighborhood, owner.city].filter(Boolean).join(', ')
-    : city || owner.city;
+  const place = ownerPlace(owner, city);
 
   return (
     <View style={styles.card}>

@@ -4,7 +4,16 @@ import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import Toast from 'react-native-toast-message';
-import { Button, Checkbox, FormField, Input, Select, Text, TextArea } from '@/common/components';
+import {
+  Button,
+  Checkbox,
+  DateInput,
+  FormField,
+  Select,
+  Text,
+  TextArea,
+} from '@/common/components';
+import { todayIso } from '@/utils/dateInput';
 import { friendlyError } from '@/utils/friendlyError';
 import { useCreateMatchRequest } from '../../hooks/useMatchRequests';
 import { usePetOwner } from '../../hooks/usePets';
@@ -76,6 +85,7 @@ export function SendMatchRequestForm({
           render={({ field: { value, onChange } }) => (
             <Select
               label={t('petDetail.sendFromLabel')}
+              required
               value={value}
               onChange={onChange}
               options={eligibleSenderPets.map((pet) => ({
@@ -88,13 +98,14 @@ export function SendMatchRequestForm({
       )}
 
       <FormField name="proposedDate" control={control} label={t('petDetail.proposedDateLabel')}>
-        <Input size="sm" placeholder={t('petDetail.proposedDatePlaceholder')} />
+        <DateInput size="sm" minDate={todayIso()} />
       </FormField>
 
       <FormField
         name="message"
         control={control}
         label={t('petDetail.messageTo', { name: recipientOwner?.name.split(' ')[0] ?? '' })}
+        required
       >
         <TextArea
           size="sm"
@@ -108,6 +119,7 @@ export function SendMatchRequestForm({
       <Checkbox
         checked={acknowledged}
         onChange={setAcknowledged}
+        required
         label={t('petDetail.notRelated', { mine: senderName, theirs: recipientPet.name })}
       />
 

@@ -1,4 +1,6 @@
 import '../global.css';
+// Web static rendering loads this layout directly, bypassing index.ts's entry-point imports.
+import '@/theme/unistyles';
 
 // Import each weight from its own entry point: the package root would bundle every weight.
 import { Fraunces_400Regular } from '@expo-google-fonts/fraunces/400Regular';

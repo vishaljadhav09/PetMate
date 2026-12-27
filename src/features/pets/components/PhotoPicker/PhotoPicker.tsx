@@ -27,7 +27,8 @@ export function PhotoPicker({ value, onChange }: PhotoPickerProps) {
     try {
       const url = await uploadPetPhoto(uri);
       onChange([...value, url]);
-    } catch {
+    } catch (error) {
+      if (__DEV__) console.error('[PhotoPicker] upload failed', error);
       Toast.show({ type: 'error', text1: t('petForm.photoUploadFailed') });
     } finally {
       setIsUploading(false);
@@ -45,13 +46,17 @@ export function PhotoPicker({ value, onChange }: PhotoPickerProps) {
         {value.map((url) => (
           <View key={url} style={styles.thumb}>
             <Image source={{ uri: url }} style={styles.image} contentFit="cover" />
-            <View style={styles.removeBadge}>
+            <View style={styles.removeAnchor}>
               <Pressable
                 onPress={() => handleRemove(url)}
                 accessibilityRole="button"
                 accessibilityLabel={t('petForm.removePhoto')}
               >
-                <Icon name="close" size={14} />
+                <View style={styles.removeTarget}>
+                  <View style={styles.removeBadge}>
+                    <Icon name="close" size={14} />
+                  </View>
+                </View>
               </Pressable>
             </View>
           </View>

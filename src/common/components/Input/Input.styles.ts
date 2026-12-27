@@ -65,6 +65,8 @@ export const styles = StyleSheet.create((theme) => ({
   },
   input: {
     flex: 1,
+    // Lets the text box shrink on web, so a trailing icon stays inside narrow fields.
+    minWidth: 0,
     color: theme.colors.text.primary,
     fontFamily: theme.fonts.regular,
     variants: {

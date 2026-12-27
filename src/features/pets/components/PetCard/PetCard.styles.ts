@@ -21,7 +21,9 @@ export const styles = StyleSheet.create((theme) => ({
     flex: 1,
     minWidth: 0,
   },
+  // Raised so the heart's touch area, which overhangs the row, stays above the text below it.
   nameRow: {
+    zIndex: 1,
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     justifyContent: 'space-between' as const,

@@ -1,6 +1,8 @@
 import { StyleSheet, type UnistylesVariants } from 'react-native-unistyles';
 import { hs } from '@/theme/metrics';
 
+export const BUTTON_SIZES = { sm: hs(32), md: hs(40), lg: hs(48) };
+
 export const styles = StyleSheet.create((theme) => ({
   container: {
     alignItems: 'center' as const,
@@ -24,18 +26,18 @@ export const styles = StyleSheet.create((theme) => ({
       },
       size: {
         sm: {
-          width: hs(32),
-          height: hs(32),
+          width: BUTTON_SIZES.sm,
+          height: BUTTON_SIZES.sm,
           borderRadius: hs(16),
         },
         md: {
-          width: hs(40),
-          height: hs(40),
+          width: BUTTON_SIZES.md,
+          height: BUTTON_SIZES.md,
           borderRadius: hs(20),
         },
         lg: {
-          width: hs(48),
-          height: hs(48),
+          width: BUTTON_SIZES.lg,
+          height: BUTTON_SIZES.lg,
           borderRadius: hs(24),
         },
       },

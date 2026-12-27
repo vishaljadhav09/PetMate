@@ -13,7 +13,7 @@ const STAR_GLYPH = '★';
 /** Interactive when `onChange` is given, a read-only display otherwise. */
 export function RatingStars({ value, onChange, size = 22 }: RatingStarsProps) {
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, !!onChange && styles.rowInteractive]}>
       {STAR_VALUES.map((starValue) => {
         const star = (
           <Text
@@ -36,7 +36,7 @@ export function RatingStars({ value, onChange, size = 22 }: RatingStarsProps) {
             accessibilityRole="button"
             accessibilityLabel={`${starValue}`}
           >
-            {star}
+            <View style={styles.target}>{star}</View>
           </Pressable>
         );
       })}

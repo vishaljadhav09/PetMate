@@ -51,6 +51,7 @@ export function BreedField({ control, species }: BreedFieldProps) {
       {!textOnly && (
         <Select
           label={t('petForm.breedLabel')}
+          required
           value={showText ? OTHER_OPTION : (findPresetBreed(species, field.value) ?? '')}
           onChange={handleSelect}
           placeholder={t('petForm.breedSelectPlaceholder')}
@@ -64,6 +65,7 @@ export function BreedField({ control, species }: BreedFieldProps) {
       {showText && (
         <Input
           label={textOnly ? t('petForm.breedLabel') : t('petForm.breedCustomLabel')}
+          required
           value={field.value}
           onChangeText={field.onChange}
           onBlur={field.onBlur}

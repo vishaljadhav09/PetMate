@@ -197,9 +197,11 @@ export default function DiscoverTab() {
   const isLoading = nearby.isLoading || location.status === 'loading';
 
   function openPet(petId: string) {
+    // The profile query has no distance: only the nearby search knows where the user is.
+    const distanceKm = nearbyPets.find((pet) => pet.id === petId)?.distanceKm;
     router.push({
       pathname: '/pet/[id]',
-      params: { id: petId, senderPetId: matchingForPet?.id },
+      params: { id: petId, senderPetId: matchingForPet?.id, distanceKm },
     });
   }
 

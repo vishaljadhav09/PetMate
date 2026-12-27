@@ -8,6 +8,7 @@ import Toast from 'react-native-toast-message';
 import {
   Button,
   Checkbox,
+  DateInput,
   FormField,
   Icon,
   Input,
@@ -18,11 +19,13 @@ import {
   Text,
   TextArea,
   PressableSurface,
+  RequiredMark,
 } from '@/common/components';
 import { useCurrentLocation } from '@/hooks/useCurrentLocation';
 import type { Coordinates } from '@/hooks/useCurrentLocation';
 import { translateDynamicKey } from '@/i18n/translateKey';
 import { useAuthStore } from '@/providers/auth/authStore';
+import { todayIso } from '@/utils/dateInput';
 import { friendlyError } from '@/utils/friendlyError';
 import { useCreatePet, useSavePetAddress, useUpdatePet } from '../../hooks/usePets';
 import { petSchema } from '../../schemas/petSchema';
@@ -262,6 +265,7 @@ export function PetForm({
       render={({ field: { value, onChange } }) => (
         <Select
           label={t('petForm.studTermsTypeLabel')}
+          required
           value={value}
           onChange={(next) => onChange(next as StudTermsType)}
           options={STUD_TERMS_OPTIONS.map((option) => ({
@@ -275,7 +279,7 @@ export function PetForm({
 
   const body = (
     <View className="gap-3.5">
-      <FormField name="name" control={control} label={t('petForm.nameLabel')}>
+      <FormField name="name" control={control} label={t('petForm.nameLabel')} required>
         <Input placeholder={t('petForm.namePlaceholder')} />
       </FormField>
 
@@ -285,6 +289,7 @@ export function PetForm({
         render={({ field: { value, onChange } }) => (
           <ChoiceGroup
             label={t('petForm.speciesLabel')}
+            required
             columns={3}
             value={value}
             onChange={(next) => {
@@ -308,7 +313,10 @@ export function PetForm({
 
       <View style={styles.pair}>
         <View style={styles.pairCell}>
-          <Text style={styles.choiceLabel}>{t('petForm.genderLabel')}</Text>
+          <Text style={styles.choiceLabel}>
+            {t('petForm.genderLabel')}
+            <RequiredMark />
+          </Text>
           <Controller
             name="gender"
             control={control}
@@ -325,8 +333,8 @@ export function PetForm({
           />
         </View>
         <View style={styles.pairCell}>
-          <FormField name="dateOfBirth" control={control} label={t('petForm.dobLabel')}>
-            <Input placeholder={t('petForm.dobPlaceholder')} />
+          <FormField name="dateOfBirth" control={control} label={t('petForm.dobLabel')} required>
+            <DateInput maxDate={todayIso()} />
           </FormField>
         </View>
       </View>
@@ -382,6 +390,7 @@ export function PetForm({
           name="registrationNumber"
           control={control}
           label={t('petForm.registrationNumberLabel')}
+          required
         >
           <Input placeholder={t('petForm.registrationNumberPlaceholder')} />
         </FormField>
@@ -440,6 +449,7 @@ export function PetForm({
               name="studFeeAmount"
               control={control}
               label={t('petForm.studFeeAmountLabel')}
+              required
             >
               <Input placeholder={t('petForm.studFeeAmountPlaceholder')} keyboardType="numeric" />
             </FormField>
@@ -454,7 +464,7 @@ export function PetForm({
       </FormField>
 
       <FormField name="lastVetCheckup" control={control} label={t('petForm.lastVetCheckupLabel')}>
-        <Input placeholder={t('petForm.dobPlaceholder')} helperText={t('petForm.dobHelperText')} />
+        <DateInput maxDate={todayIso()} />
       </FormField>
 
       <FormField name="hipScore" control={control} label={t('petForm.hipScoreLabel')}>
@@ -468,7 +478,12 @@ export function PetForm({
         />
       </FormField>
 
-      <FormField name="addressLine" control={control} label={t('petForm.addressLineLabel')}>
+      <FormField
+        name="addressLine"
+        control={control}
+        label={t('petForm.addressLineLabel')}
+        required
+      >
         <Input
           placeholder={t('petForm.addressLinePlaceholder')}
           helperText={t('petForm.addressHelp')}
@@ -476,18 +491,18 @@ export function PetForm({
         />
       </FormField>
 
-      <FormField name="city" control={control} label={t('petForm.cityLabel')}>
+      <FormField name="city" control={control} label={t('petForm.cityLabel')} required>
         <Input placeholder={t('petForm.cityPlaceholder')} autoCapitalize="words" />
       </FormField>
 
       <View className="flex-row gap-2.5">
         <View className="flex-1">
-          <FormField name="state" control={control} label={t('petForm.stateLabel')}>
+          <FormField name="state" control={control} label={t('petForm.stateLabel')} required>
             <Input placeholder={t('petForm.statePlaceholder')} autoCapitalize="words" />
           </FormField>
         </View>
         <View className="flex-1">
-          <FormField name="pincode" control={control} label={t('petForm.pincodeLabel')}>
+          <FormField name="pincode" control={control} label={t('petForm.pincodeLabel')} required>
             <Input
               placeholder={t('petForm.pincodePlaceholder')}
               keyboardType="number-pad"
@@ -541,7 +556,12 @@ export function PetForm({
             control={control}
             render={({ field: { value, onChange }, fieldState: { error } }) => (
               <View className="gap-1">
-                <Checkbox label={t('petForm.attestLabel')} checked={value} onChange={onChange} />
+                <Checkbox
+                  label={t('petForm.attestLabel')}
+                  checked={value}
+                  onChange={onChange}
+                  required
+                />
                 {error?.message && (
                   <Notice tone="error" message={translateDynamicKey(t, error.message)} />
                 )}

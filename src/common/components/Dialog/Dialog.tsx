@@ -9,8 +9,8 @@ import {
   Text as RNText,
   View,
 } from 'react-native';
-import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
 import { Button } from '@/common/components/Button';
+import { EnterView } from '@/common/components/EnterView';
 import { Text } from '@/common/components/Text';
 import { styles } from './Dialog.styles';
 import type { DialogProps } from './Dialog.types';
@@ -50,8 +50,9 @@ export function Dialog({
       animationType="none"
       onRequestClose={onDismiss}
       statusBarTranslucent
+      navigationBarTranslucent
     >
-      <Animated.View entering={FadeIn.duration(ENTER_DURATION_MS)} style={styles.backdrop}>
+      <EnterView from="fade" duration={ENTER_DURATION_MS} style={styles.backdrop}>
         <Pressable
           style={RNStyleSheet.absoluteFill}
           onPress={dismissOnBackdropPress ? onDismiss : undefined}
@@ -62,7 +63,7 @@ export function Dialog({
           style={styles.keyboardAvoider}
           pointerEvents="box-none"
         >
-          <Animated.View entering={SlideInDown.duration(ENTER_DURATION_MS)} style={styles.sheet}>
+          <EnterView from="slide" duration={ENTER_DURATION_MS} style={styles.sheet}>
             <ScrollView
               contentContainerStyle={styles.sheetContent}
               keyboardShouldPersistTaps="handled"
@@ -101,9 +102,9 @@ export function Dialog({
                 </View>
               )}
             </ScrollView>
-          </Animated.View>
+          </EnterView>
         </KeyboardAvoidingView>
-      </Animated.View>
+      </EnterView>
     </Modal>
   );
 }

@@ -1,5 +1,6 @@
 import { z } from 'zod/v4';
 import { PINCODE_PATTERN } from '@/utils/address';
+import { todayIso } from '@/utils/dateInput';
 
 /**
  * `studFeeAmount` stays a plain optional string (what an `Input` actually
@@ -16,7 +17,7 @@ export const petSchema = z
     gender: z.enum(['male', 'female']),
     dateOfBirth: z.iso
       .date('validation.dateInvalid')
-      .refine((value) => new Date(value) <= new Date(), { message: 'validation.dobFuture' }),
+      .refine((value) => value <= todayIso(), { message: 'validation.dobFuture' }),
     vaccinationUpToDate: z.boolean(),
     pedigreeCertified: z.boolean(),
     registrationNumber: z
@@ -45,7 +46,10 @@ export const petSchema = z
     state: z.string().trim().min(2, 'validation.required').max(60, 'validation.stateMax'),
     pincode: z.string().trim().regex(PINCODE_PATTERN, 'validation.pincodeInvalid'),
     photos: z.array(z.string()).max(4, 'validation.photosMax'),
-    lastVetCheckup: z.union([z.literal(''), z.iso.date('validation.dateInvalid')]).optional(),
+    lastVetCheckup: z
+      .union([z.literal(''), z.iso.date('validation.dateInvalid')])
+      .refine((value) => value <= todayIso(), { message: 'validation.dateFuture' })
+      .optional(),
     hipScore: z.string().trim().max(40, 'validation.hipScoreTooLong').optional(),
     litterRef: z.string().trim().max(60, 'validation.litterRefTooLong').optional(),
     ownerAttestsBreedingReady: z.boolean(),

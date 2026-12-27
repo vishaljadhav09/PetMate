@@ -773,6 +773,27 @@ const { control } = useForm<MyFormData>({ resolver: zodResolver(schema) });
 
 ---
 
+### DateInput
+
+**File:** `src/common/components/DateInput/DateInput.tsx`
+
+A `YYYY-MM-DD` field that can be typed (dashes are added automatically) or picked from a calendar. Takes the `Input` props except `keyboardType`, `maxLength` and `rightIcon`.
+
+| Prop      | Type     | Default        | Description                      |
+| --------- | -------- | -------------- | -------------------------------- |
+| `minDate` | `string` | `'1970-01-01'` | Earliest day the calendar offers |
+| `maxDate` | `string` | 10 years ahead | Latest day the calendar offers   |
+
+The limits apply to the calendar only; validate typed dates in the form schema.
+
+```tsx
+<FormField name="dateOfBirth" control={control} label={t('petForm.dobLabel')} required>
+  <DateInput maxDate={todayIso()} />
+</FormField>
+```
+
+---
+
 ### Input
 
 **File:** `src/common/components/Input/Input.tsx`

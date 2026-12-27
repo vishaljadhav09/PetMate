@@ -1,8 +1,11 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View, Pressable } from 'react-native';
 import { Icon } from '@/common/components/Icon';
+import { RequiredMark } from '@/common/components/RequiredMark';
 import { Text } from '@/common/components/Text';
 import { UniTextInput } from '@/common/components/uni';
+import { touchSlop } from '@/theme/metrics';
 import { styles } from './Input.styles';
 import type { InputProps } from './Input.types';
 
@@ -19,6 +22,7 @@ export function Input({
   error,
   helperText,
   disabled = false,
+  required = false,
   size = 'md',
   leftIcon,
   rightIcon,
@@ -26,6 +30,7 @@ export function Input({
   style,
   ...rest
 }: InputProps) {
+  const { t } = useTranslation();
   const [focused, setFocused] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
 
@@ -44,7 +49,7 @@ export function Input({
       onPress={() => setPasswordVisible((prev) => !prev)}
       accessibilityRole="button"
       accessibilityLabel={passwordVisible ? 'Hide password' : 'Show password'}
-      hitSlop={8}
+      hitSlop={touchSlop(20)}
     >
       <Icon name={passwordVisible ? 'eye-off-outline' : 'eye-outline'} variant="muted" size={20} />
     </Pressable>
@@ -55,6 +60,7 @@ export function Input({
       {label && (
         <Text variant="label" style={styles.label}>
           {label}
+          {required && <RequiredMark />}
         </Text>
       )}
       <View style={styles.inputContainer}>
@@ -63,7 +69,7 @@ export function Input({
           style={[styles.input, style]}
           editable={!disabled}
           secureTextEntry={shouldObscure}
-          accessibilityLabel={label}
+          accessibilityLabel={required && label ? t('common.requiredLabel', { label }) : label}
           accessibilityState={{ disabled }}
           onFocus={(e) => {
             setFocused(true);

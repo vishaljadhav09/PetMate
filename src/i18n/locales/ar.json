@@ -14,7 +14,8 @@
     "close": "إغلاق",
     "edit": "تعديل",
     "submit": "إرسال",
-    "ok": "حسنًا"
+    "ok": "حسنًا",
+    "requiredLabel": "{{label}}، مطلوب"
   },
   "tabs": {
     "discover": "اكتشف",
@@ -192,8 +193,6 @@
     "breedPlaceholder": "مثال: لابرادور ريتريفر",
     "genderLabel": "الجنس",
     "dobLabel": "تاريخ الميلاد",
-    "dobPlaceholder": "سنة-شهر-يوم",
-    "dobHelperText": "الصيغة: سنة-شهر-يوم",
     "vaccinationLabel": "التطعيمات محدثة",
     "pedigreeLabel": "مسجل النسب / KCI",
     "registrationNumberLabel": "رقم التسجيل",
@@ -385,7 +384,6 @@
     "messageLabel": "الرسالة",
     "messagePlaceholder": "مرحبًا {{name}}، يسعدني مشاركة السجلات البيطرية أولًا...",
     "proposedDateLabel": "تاريخ اللقاء المفضل",
-    "proposedDatePlaceholder": "سنة-شهر-يوم",
     "sendRequestSubmit": "إرسال طلب التوافق",
     "requestSentSuccess": "تم إرسال طلب التزاوج.",
     "report": {
@@ -410,9 +408,10 @@
     "requestFor": "طلب توافق مع {{name}}",
     "messageTo": "ملاحظة إلى {{name}}",
     "sendRequestAction": "إرسال طلب مطابقة",
-    "matchingFor": "المطابقة مع {{name}}",
+    "forPet": "لـ {{name}}",
+    "studFee": "رسوم التزاوج ₹{{amount}}",
     "requestMatchFor": "اطلب مطابقة لـ {{name}}",
-    "docsVerified": "الوثائق موثقة",
+    "docsVerified": "الوثائق موثقة من الإدارة",
     "awayKm": "على بعد {{distance}} كم",
     "stats": {
       "age": "العمر",
@@ -425,7 +424,7 @@
     "temperamentTitle": "الطباع وملاحظات",
     "healthDisclosure": "الإفصاح الصحي والتطعيمات",
     "vaccinationsLabel": "التطعيمات",
-    "vaccinationClaimed": "محدّثة",
+    "vaccinationClaimed": "محدّثة (حسب المالك)",
     "screeningLabel": "نتيجة الفحص",
     "ageEligibilityLabel": "الأهلية العمرية",
     "eligibleValue": "مؤهل ({{age}})",
@@ -503,7 +502,9 @@
     "weightInvalid": "أدخل الوزن بالكيلوغرام",
     "coatTooLong": "يجب ألا يتجاوز 40 حرفًا",
     "neighborhoodTooLong": "يجب ألا يتجاوز 80 حرفًا",
-    "bioTooLong": "يجب ألا يتجاوز 300 حرف"
+    "bioTooLong": "يجب ألا يتجاوز 300 حرف",
+    "dateFuture": "لا يمكن أن يكون التاريخ في المستقبل",
+    "datePast": "لا يمكن أن يكون التاريخ في الماضي"
   },
   "auth": {
     "brandName": "PetMate",
@@ -521,5 +522,12 @@
     "remove": "إزالة من المحفوظات",
     "addedToast": "تمت الإضافة إلى المفضلة",
     "removedToast": "تمت الإزالة من المفضلة"
+  },
+  "datePicker": {
+    "placeholder": "YYYY-MM-DD",
+    "open": "فتح التقويم: {{label}}",
+    "previousMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "chooseYear": "اختر السنة والشهر"
   }
 }

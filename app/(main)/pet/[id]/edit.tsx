@@ -3,7 +3,14 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Toast from 'react-native-toast-message';
 import { StyleSheet } from 'react-native-unistyles';
-import { Dialog, Icon, Loading, PressableSurface, SheetFrame } from '@/common/components';
+import {
+  Dialog,
+  Icon,
+  Loading,
+  PressableSurface,
+  SHEET_HEADER_SLOP,
+  SheetFrame,
+} from '@/common/components';
 import { PetForm } from '@/features/pets/components/PetForm';
 import { useDeletePet, usePet, usePetAddress } from '@/features/pets/hooks/usePets';
 import { hs } from '@/theme/metrics';
@@ -84,7 +91,7 @@ export default function EditPetScreen() {
             headerActions={
               <PressableSurface
                 onPress={() => setIsConfirmOpen(true)}
-                hitSlop={6}
+                hitSlop={SHEET_HEADER_SLOP}
                 style={styles.trash}
                 accessibilityRole="button"
                 accessibilityLabel={t('petForm.deleteAction')}

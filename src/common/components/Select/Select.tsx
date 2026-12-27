@@ -1,7 +1,9 @@
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, ScrollView, StyleSheet as RNStyleSheet, View } from 'react-native';
-import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
+import { EnterView } from '@/common/components/EnterView';
 import { Icon } from '@/common/components/Icon';
+import { RequiredMark } from '@/common/components/RequiredMark';
 import { Text } from '@/common/components/Text';
 import { styles } from './Select.styles';
 import type { SelectProps } from './Select.types';
@@ -34,8 +36,10 @@ export function Select({
   label,
   error,
   disabled = false,
+  required = false,
   size = 'md',
 }: SelectProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   styles.useVariants({ size, error: !!error, disabled });
@@ -62,13 +66,14 @@ export function Select({
       {label && (
         <Text variant="label" style={styles.label}>
           {label}
+          {required && <RequiredMark />}
         </Text>
       )}
       <Pressable
         onPress={handleOpen}
         disabled={disabled}
         accessibilityRole="combobox"
-        accessibilityLabel={label}
+        accessibilityLabel={required && label ? t('common.requiredLabel', { label }) : label}
         accessibilityState={{ expanded: open, disabled }}
       >
         <View style={styles.trigger}>
@@ -96,10 +101,11 @@ export function Select({
         animationType="none"
         onRequestClose={handleClose}
         statusBarTranslucent
+        navigationBarTranslucent
       >
-        <Animated.View entering={FadeIn.duration(ENTER_DURATION_MS)} style={styles.backdrop}>
+        <EnterView from="fade" duration={ENTER_DURATION_MS} style={styles.backdrop}>
           <Pressable style={RNStyleSheet.absoluteFill} onPress={handleClose} />
-          <Animated.View entering={SlideInDown.duration(ENTER_DURATION_MS)} style={styles.sheet}>
+          <EnterView from="slide" duration={ENTER_DURATION_MS} style={styles.sheet}>
             <ScrollView
               contentContainerStyle={styles.listContent}
               showsVerticalScrollIndicator={false}
@@ -128,8 +134,8 @@ export function Select({
                 );
               })}
             </ScrollView>
-          </Animated.View>
-        </Animated.View>
+          </EnterView>
+        </EnterView>
       </Modal>
     </View>
   );

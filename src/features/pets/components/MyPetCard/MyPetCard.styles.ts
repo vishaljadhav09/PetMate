@@ -36,7 +36,9 @@ export const styles = StyleSheet.create((theme) => ({
     flex: 1,
     minWidth: 0,
   },
+  // Raised so the status chip's touch area stays above the text below it.
   topRow: {
+    zIndex: 1,
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     justifyContent: 'space-between' as const,

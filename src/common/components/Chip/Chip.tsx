@@ -52,7 +52,7 @@ export function Chip({
           {onClose && (
             <Pressable
               onPress={onClose}
-              hitSlop={4}
+              hitSlop={10}
               accessibilityRole="button"
               accessibilityLabel={`Remove ${label}`}
             >

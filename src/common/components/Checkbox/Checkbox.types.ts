@@ -14,4 +14,6 @@ export interface CheckboxProps {
   size?: ComponentSize;
   /** Text label displayed next to the checkbox. */
   label?: string;
+  /** Marks the label with "*" and tells screen readers the field is required. */
+  required?: boolean;
 }

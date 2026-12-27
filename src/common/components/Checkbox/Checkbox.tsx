@@ -1,6 +1,8 @@
+import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { Icon } from '@/common/components/Icon';
+import { RequiredMark } from '@/common/components/RequiredMark';
 import { Text } from '@/common/components/Text';
 import { styles } from './Checkbox.styles';
 import type { CheckboxProps } from './Checkbox.types';
@@ -27,7 +29,9 @@ export function Checkbox({
   indeterminate = false,
   size = 'md',
   label,
+  required = false,
 }: CheckboxProps) {
+  const { t } = useTranslation();
   styles.useVariants({
     size,
     checked: checked && !indeterminate,
@@ -45,7 +49,7 @@ export function Checkbox({
       onPress={() => onChange(!checked)}
       disabled={disabled}
       accessibilityRole="checkbox"
-      accessibilityLabel={label}
+      accessibilityLabel={required && label ? t('common.requiredLabel', { label }) : label}
       accessibilityState={{ checked: indeterminate ? 'mixed' : checked, disabled }}
     >
       <View style={styles.container}>
@@ -61,6 +65,7 @@ export function Checkbox({
         {label && (
           <Text variant="body" style={styles.label}>
             {label}
+            {required && <RequiredMark />}
           </Text>
         )}
       </View>

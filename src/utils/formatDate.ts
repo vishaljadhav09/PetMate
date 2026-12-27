@@ -19,3 +19,16 @@ export function formatDay(iso: string, language: string): string {
 export function formatMonthYear(iso: string, language: string): string {
   return format(iso, language, { month: 'short', year: 'numeric' });
 }
+
+/** "March"; `month` is 1–12. */
+export function formatMonthName(month: number, language: string): string {
+  const iso = `2024-${String(month).padStart(2, '0')}-01`;
+  return format(iso, language, { month: 'long' });
+}
+
+/** "Mon"; `weekday` is 0 (Sunday) to 6. */
+export function formatWeekdayName(weekday: number, language: string): string {
+  // 7 January 2024 was a Sunday.
+  const iso = `2024-01-${String(7 + weekday).padStart(2, '0')}`;
+  return format(iso, language, { weekday: 'short' });
+}

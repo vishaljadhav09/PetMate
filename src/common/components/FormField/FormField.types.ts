@@ -9,6 +9,8 @@ export interface FormFieldProps<T extends FieldValues = FieldValues> {
   control: Control<T>;
   /** Optional label shown above the child input. */
   label?: string;
+  /** Passed to the child, which marks its label with "*". */
+  required?: boolean;
   /** Input element that will receive `value`, `onChangeText`, `onBlur`, `label`, and `error` props via cloneElement. */
   children: ReactElement;
 }

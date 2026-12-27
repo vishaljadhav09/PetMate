@@ -1,5 +1,6 @@
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { Text, PressableSurface } from '@/common/components';
+import { Text, PressableSurface, RequiredMark } from '@/common/components';
 import { styles } from './PetForm.styles';
 
 export interface ChoiceGroupProps<T extends string> {
@@ -9,6 +10,7 @@ export interface ChoiceGroupProps<T extends string> {
   columns: 2 | 3;
   onChange: (value: T) => void;
   error?: string;
+  required?: boolean;
 }
 
 /** A short list of choices shown all at once as tappable tiles. */
@@ -19,11 +21,20 @@ export function ChoiceGroup<T extends string>({
   columns,
   onChange,
   error,
+  required = false,
 }: ChoiceGroupProps<T>) {
+  const { t } = useTranslation();
   return (
     <View style={styles.choiceBlock}>
-      <Text style={styles.choiceLabel}>{label}</Text>
-      <View style={styles.choices} accessibilityRole="radiogroup">
+      <Text style={styles.choiceLabel}>
+        {label}
+        {required && <RequiredMark />}
+      </Text>
+      <View
+        style={styles.choices}
+        accessibilityRole="radiogroup"
+        accessibilityLabel={required && label ? t('common.requiredLabel', { label }) : label}
+      >
         {options.map((option) => {
           const selected = option.value === value;
           return (

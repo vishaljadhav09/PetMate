@@ -123,7 +123,7 @@ export function DiscoveryMap({
               >
                 <Pressable
                   onPress={() => onSelectPet(pet)}
-                  hitSlop={10}
+                  hitSlop={12}
                   accessibilityRole="button"
                   accessibilityLabel={pet.name}
                   accessibilityState={{ selected }}

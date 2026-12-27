@@ -65,6 +65,7 @@ export function ReportPetCard({ petId, onClose }: ReportPetCardProps) {
         render={({ field: { value, onChange } }) => (
           <Select
             label={t('petDetail.report.reasonLabel')}
+            required
             value={value}
             onChange={(next) => onChange(next as ReportReason)}
             options={REPORT_REASONS.map((reason) => ({

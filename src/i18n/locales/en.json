@@ -14,7 +14,8 @@
     "close": "Close",
     "edit": "Edit",
     "submit": "Submit",
-    "ok": "OK"
+    "ok": "OK",
+    "requiredLabel": "{{label}}, required"
   },
   "tabs": {
     "discover": "Discover",
@@ -194,8 +195,6 @@
     "breedPlaceholder": "e.g. Labrador Retriever",
     "genderLabel": "Gender",
     "dobLabel": "Date of birth",
-    "dobPlaceholder": "YYYY-MM-DD",
-    "dobHelperText": "Format: YYYY-MM-DD",
     "vaccinationLabel": "Vaccinations up to date",
     "pedigreeLabel": "Pedigree / KCI registered",
     "registrationNumberLabel": "Registration number",
@@ -388,7 +387,6 @@
     "messageLabel": "Message",
     "messagePlaceholder": "Hi {{name}}, happy to share vet records first...",
     "proposedDateLabel": "Preferred meetup date",
-    "proposedDatePlaceholder": "YYYY-MM-DD",
     "sendRequestSubmit": "Send match request",
     "requestSentSuccess": "Match request sent.",
     "report": {
@@ -413,9 +411,10 @@
     "requestFor": "Match request for {{name}}",
     "messageTo": "Note to {{name}}",
     "sendRequestAction": "Send match request",
-    "matchingFor": "Matching for {{name}}",
+    "forPet": "For {{name}}",
+    "studFee": "₹{{amount}} stud fee",
     "requestMatchFor": "Request match for {{name}}",
-    "docsVerified": "Docs verified",
+    "docsVerified": "Docs admin-verified",
     "awayKm": "{{distance}} km away",
     "stats": {
       "age": "Age",
@@ -428,7 +427,7 @@
     "temperamentTitle": "Temperament & notes",
     "healthDisclosure": "Health & vaccination disclosure",
     "vaccinationsLabel": "Vaccinations",
-    "vaccinationClaimed": "Up to date",
+    "vaccinationClaimed": "Up to date (claimed)",
     "screeningLabel": "Screening result",
     "ageEligibilityLabel": "Age eligibility",
     "eligibleValue": "Eligible ({{age}})",
@@ -440,8 +439,8 @@
     "notRelated": "I confirm {{mine}} and {{theirs}} do not share known parents or the same litter.",
     "offering": "Offering {{name}}",
     "weightValue": "{{weight}} kg",
-    "previewDoc": "Preview doc",
-    "hideDoc": "Hide doc",
+    "previewDoc": "Preview document",
+    "hideDoc": "Hide document",
     "certificateLabel": "Vet certificate",
     "certificateReviewed": "Reviewed by the PetMate verification team.",
     "certificateNotReviewed": "Uploaded by the owner. Not yet reviewed by PetMate.",
@@ -506,7 +505,9 @@
     "weightInvalid": "Enter a weight in kg",
     "coatTooLong": "Keep the coat under 40 characters",
     "neighborhoodTooLong": "Keep the neighborhood under 80 characters",
-    "bioTooLong": "Keep this under 300 characters"
+    "bioTooLong": "Keep this under 300 characters",
+    "dateFuture": "Date can't be in the future",
+    "datePast": "Date can't be in the past"
   },
   "auth": {
     "brandName": "PetMate",
@@ -524,5 +525,12 @@
     "remove": "Remove from saved",
     "addedToast": "Saved to shortlist",
     "removedToast": "Removed from shortlist"
+  },
+  "datePicker": {
+    "placeholder": "YYYY-MM-DD",
+    "open": "Open calendar for {{label}}",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "chooseYear": "Choose year and month"
   }
 }

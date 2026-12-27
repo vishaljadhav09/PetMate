@@ -32,6 +32,8 @@ export interface TextColors {
   accent: string;
   link: string;
   linkHover: string;
+  /** Text on top of a photo, in both themes. */
+  onImage: string;
 }
 
 export interface BorderColors {
@@ -61,6 +63,10 @@ export interface IconColors {
   accent: string;
   /** Filled favorite heart (the prototype's `--heart`); not an error color. */
   heart: string;
+  /** Glyphs on top of a photo. Photos don't change with the theme, so neither do these. */
+  onImage: string;
+  onImageHeart: string;
+  onImageVerified: string;
 }
 
 export interface StateColors {
@@ -95,6 +101,10 @@ export interface OverlayColors {
   focus: string;
   ripple: string;
   shadow: string;
+  /** Fill behind buttons and pills that sit on a photo. */
+  imageControl: string;
+  /** Sheet handle on a photo. */
+  imageHandle: string;
 }
 
 export interface GradientColors {
@@ -103,6 +113,8 @@ export interface GradientColors {
   accent: [string, string];
   success: [string, string];
   highlight: [string, string];
+  /** Darkens the bottom of a photo so white text stays readable. */
+  imageScrim: [string, string];
 }
 
 export interface ShadowConfig {

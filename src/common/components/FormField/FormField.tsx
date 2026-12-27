@@ -18,6 +18,7 @@ export function FormField<T extends FieldValues = FieldValues>({
   name,
   control,
   label,
+  required,
   children,
 }: FormFieldProps<T>) {
   const { t } = useTranslation();
@@ -28,6 +29,7 @@ export function FormField<T extends FieldValues = FieldValues>({
       render={({ field: { onChange, onBlur, value }, fieldState: { error } }) =>
         cloneElement(children as ReactElement<Record<string, unknown>>, {
           label,
+          ...(required && { required }),
           value,
           onChangeText: onChange,
           onBlur,

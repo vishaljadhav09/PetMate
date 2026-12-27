@@ -11,9 +11,13 @@ import {
   SheetFrame,
   Text,
   PressableSurface,
+  SHEET_HEADER_SLOP,
 } from '@/common/components';
-import { CertificatePreview } from '@/features/pets/components/CertificatePreview';
-import { PetAvatar } from '@/features/pets/components/PetAvatar';
+import {
+  CertificatePreview,
+  CertificateToggle,
+} from '@/features/pets/components/CertificatePreview';
+import { PetHero } from '@/features/pets/components/PetHero';
 import { PetOwnerCard } from '@/features/pets/components/PetOwnerCard';
 import { ReportPetCard } from '@/features/pets/components/ReportPetCard';
 import { SendMatchRequestForm } from '@/features/pets/components/SendMatchRequestForm';
@@ -22,6 +26,7 @@ import { useMatchRequests } from '@/features/pets/hooks/useMatchRequests';
 import { useMyPets, usePet, usePetOwner } from '@/features/pets/hooks/usePets';
 import { ageLabel, isBreedingEligible } from '@/features/pets/utils/breedingEligibility';
 import { getMatchIncompatibilityReason } from '@/features/pets/utils/matchCompatibility';
+import { ownerPlace } from '@/features/pets/utils/ownerPlace';
 import { useAuthStore } from '@/providers/auth/authStore';
 import { hs, rf, vs } from '@/theme/metrics';
 import { formatMonthYear } from '@/utils/formatDate';
@@ -55,7 +60,11 @@ function Fact({ label, value, tone = 'default', half = false }: FactProps) {
 export default function PetDetailScreen() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
-  const { id, senderPetId } = useLocalSearchParams<{ id: string; senderPetId?: string }>();
+  const { id, senderPetId, distanceKm } = useLocalSearchParams<{
+    id: string;
+    senderPetId?: string;
+    distanceKm?: string;
+  }>();
   const { data: pet, isLoading: isPetLoading } = usePet(id);
   const userId = useAuthStore((s) => s.user?.id);
   const ownerId = pet?.ownerId ?? '';
@@ -66,6 +75,7 @@ export default function PetDetailScreen() {
   const { data: requests } = useMatchRequests();
   const [isRequestOpen, setIsRequestOpen] = useState(false);
   const [isReportOpen, setIsReportOpen] = useState(false);
+  const [isCertificateOpen, setIsCertificateOpen] = useState(false);
 
   if (isPetLoading || !pet) {
     return (
@@ -90,10 +100,10 @@ export default function PetDetailScreen() {
     ? (getMatchIncompatibilityReason(senderPet, pet) ?? 'senderIneligible')
     : 'senderIneligible';
 
-  const studTermsLabel =
-    pet.studTerms.type === 'fixedFee'
-      ? t('pets.feeAmount', { amount: (pet.studTerms.feeAmount ?? 0).toLocaleString('en-IN') })
-      : t(`pets.studTerms.${pet.studTerms.type}`);
+  const parsedDistance = distanceKm ? Number(distanceKm) : NaN;
+  const place = ownerPlace(owner, pet.city);
+  const certificatePath =
+    pet.certificateShared || pet.ownerId === userId ? pet.certificatePath : undefined;
 
   const hasOwnPets = !!myPets && myPets.length > 0;
   const canSendRequest = hasOwnPets && eligible && eligibleSenderPets.length > 0;
@@ -147,72 +157,61 @@ export default function PetDetailScreen() {
     <SheetFrame
       onDismiss={() => router.back()}
       headerStart={
-        <Text style={styles.matchingFor} numberOfLines={1}>
-          {senderPet ? t('petDetail.matchingFor', { name: senderPet.name }) : t('petDetail.title')}
-        </Text>
+        <View style={styles.forPill}>
+          <Text style={styles.forPillText} numberOfLines={1}>
+            {senderPet ? t('petDetail.forPet', { name: senderPet.name }) : t('petDetail.title')}
+          </Text>
+        </View>
       }
       headerActions={
         <>
           <PressableSurface
             onPress={() => toggleFavorite.mutate({ petId: pet.id, isFavorite })}
-            hitSlop={4}
+            hitSlop={SHEET_HEADER_SLOP}
             accessibilityRole="button"
             accessibilityLabel={isFavorite ? t('favorites.remove') : t('favorites.add')}
-            style={[styles.headerButton, isFavorite && styles.heartButtonOn]}
+            style={styles.headerButton}
           >
             <Icon
               name={isFavorite ? 'heart' : 'heart-outline'}
               size={18}
-              variant={isFavorite ? 'heart' : 'tertiary'}
+              variant={isFavorite ? 'onImageHeart' : 'onImage'}
             />
           </PressableSurface>
           <PressableSurface
             onPress={() => setIsReportOpen((current) => !current)}
-            hitSlop={4}
+            hitSlop={SHEET_HEADER_SLOP}
             accessibilityRole="button"
             accessibilityLabel={t('petDetail.reportAction')}
             style={styles.headerButton}
           >
-            <Icon name="flag-outline" size={16} variant="tertiary" />
+            <Icon name="flag-outline" size={17} variant="onImage" />
           </PressableSurface>
         </>
       }
+      hero={
+        <PetHero
+          pet={pet}
+          distanceKm={Number.isFinite(parsedDistance) ? parsedDistance : undefined}
+          compact={isReportOpen || (isRequestOpen && !alreadyRequested)}
+        />
+      }
       footer={footer}
     >
-      <View style={styles.hero}>
-        <PetAvatar
-          petId={pet.id}
-          species={pet.species}
-          breed={pet.breed}
-          size="xl"
-          photoUrl={pet.photos[0]}
-        />
-        <View style={styles.heroInfo}>
-          <View style={styles.nameRow}>
-            <Text style={styles.name} numberOfLines={1}>
-              {pet.name}
-            </Text>
-            {pet.distanceKm !== undefined && (
-              <Text style={styles.distance}>{`${pet.distanceKm.toFixed(1)} km`}</Text>
-            )}
-          </View>
-          <Text style={styles.meta}>
-            {[pet.breed, t(`pets.gender.${pet.gender}`).toLowerCase(), ageText].join(' · ')}
-          </Text>
+      <View style={styles.stack}>
+        {(pet.verified || !!place) && (
           <View style={styles.badges}>
             {pet.verified && (
               <View style={styles.verified}>
-                <Icon name="shield-checkmark-outline" size={13} variant="primary" />
+                <Icon name="shield-checkmark-outline" size={14} variant="primary" />
                 <Text style={styles.verifiedLabel}>{t('petDetail.docsVerified')}</Text>
               </View>
             )}
-            {pet.verified && <Text style={styles.badgeDot}>·</Text>}
-            <Text style={styles.terms}>{studTermsLabel}</Text>
+            {pet.verified && !!place && <Text style={styles.badgeDot}>·</Text>}
+            {!!place && <Text style={styles.place}>{place}</Text>}
           </View>
-        </View>
-      </View>
+        )}
 
-      <View style={styles.stack}>
         {!eligible && <Notice tone="error" message={t('pets.breedingIneligible')} />}
 
         <View style={[styles.card, styles.stats]}>
@@ -239,7 +238,15 @@ export default function PetDetailScreen() {
         )}
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>{t('petDetail.healthDisclosure')}</Text>
+          <View style={styles.cardHeader}>
+            <Text style={styles.cardTitle}>{t('petDetail.healthDisclosure')}</Text>
+            {!!certificatePath && (
+              <CertificateToggle
+                isOpen={isCertificateOpen}
+                onToggle={() => setIsCertificateOpen((current) => !current)}
+              />
+            )}
+          </View>
           <View style={styles.grid}>
             <Fact
               half
@@ -265,8 +272,8 @@ export default function PetDetailScreen() {
               tone={eligible ? 'success' : 'error'}
             />
           </View>
-          {!!pet.certificatePath && (pet.certificateShared || pet.ownerId === userId) && (
-            <CertificatePreview path={pet.certificatePath} verified={pet.verified} />
+          {!!certificatePath && isCertificateOpen && (
+            <CertificatePreview path={certificatePath} verified={pet.verified} />
           )}
         </View>
 
@@ -291,10 +298,18 @@ export default function PetDetailScreen() {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  matchingFor: {
-    fontFamily: theme.fonts.medium,
+  forPill: {
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
+    paddingHorizontal: hs(10),
+    paddingVertical: vs(4),
+    borderRadius: 999,
+    backgroundColor: theme.colors.overlay.imageControl,
+  },
+  forPillText: {
+    fontFamily: theme.fonts.semiBold,
     fontSize: rf(12),
-    color: theme.colors.text.subtle,
+    color: theme.colors.text.onImage,
   },
   headerButton: {
     width: hs(36),
@@ -302,9 +317,7 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: hs(18),
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  heartButtonOn: {
-    backgroundColor: theme.colors.state.errorBg,
+    backgroundColor: theme.colors.overlay.imageControl,
   },
   badgeDot: {
     fontSize: rf(12),
@@ -335,42 +348,12 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: rf(12),
     color: theme.colors.text.subtle,
   },
-  hero: {
-    flexDirection: 'row',
-    gap: hs(14),
-    paddingBottom: vs(16),
-  },
-  heroInfo: {
-    flex: 1,
-  },
-  nameRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    gap: hs(8),
-  },
-  name: {
-    flexShrink: 1,
-    fontFamily: theme.fonts.display,
-    fontSize: rf(22),
-    color: theme.colors.text.primary,
-  },
-  distance: {
-    fontFamily: theme.fonts.semiBold,
-    fontSize: rf(12),
-    color: theme.colors.brand.primary,
-  },
-  meta: {
-    marginTop: vs(2),
-    fontSize: rf(13),
-    color: theme.colors.text.secondary,
-  },
   badges: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    gap: hs(6),
-    marginTop: vs(8),
+    columnGap: hs(10),
+    rowGap: vs(4),
   },
   verified: {
     flexDirection: 'row',
@@ -382,8 +365,9 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: rf(12),
     color: theme.colors.brand.primary,
   },
-  terms: {
-    fontSize: rf(12),
+  place: {
+    flexShrink: 1,
+    fontSize: rf(12.5),
     color: theme.colors.text.muted,
   },
   stack: {
@@ -394,8 +378,8 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: hs(16),
     borderWidth: 1,
     borderColor: theme.colors.border.default,
-    padding: hs(14),
-    gap: vs(10),
+    padding: hs(16),
+    gap: vs(12),
   },
   stats: {
     flexDirection: 'row',
@@ -405,24 +389,24 @@ const styles = StyleSheet.create((theme) => ({
   },
   fact: {
     flex: 1,
-    minWidth: hs(96),
+    minWidth: hs(88),
     gap: vs(3),
   },
   factHalf: {
     minWidth: '40%',
   },
   factLabel: {
-    fontSize: rf(11),
+    fontSize: rf(12),
     color: theme.colors.text.subtle,
   },
   factValue: {
     fontFamily: theme.fonts.semiBold,
-    fontSize: rf(13.5),
+    fontSize: rf(14),
     color: theme.colors.text.primary,
   },
   factValueGrid: {
     fontFamily: theme.fonts.medium,
-    fontSize: rf(12),
+    fontSize: rf(12.5),
   },
   factSuccess: {
     color: theme.colors.brand.primary,
@@ -439,11 +423,18 @@ const styles = StyleSheet.create((theme) => ({
     color: theme.colors.text.subtle,
   },
   description: {
-    fontSize: rf(13.5),
-    lineHeight: rf(20),
+    fontSize: rf(14),
+    lineHeight: rf(23),
     color: theme.colors.text.primary,
   },
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: hs(12),
+  },
   cardTitle: {
+    flex: 1,
     fontFamily: theme.fonts.semiBold,
     fontSize: rf(14),
     color: theme.colors.text.primary,

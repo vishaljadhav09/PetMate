@@ -7,7 +7,7 @@ import { touchSlop, vs } from '@/theme/metrics';
 import { styles } from './Button.styles';
 import type { ButtonProps } from './Button.types';
 
-const SMALL_SLOP = touchSlop(vs(32));
+const SMALL_SLOP = touchSlop(vs(30));
 
 function getSpinnerColor(
   variant: string,

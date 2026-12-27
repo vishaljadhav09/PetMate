@@ -2,8 +2,9 @@ import { Pressable, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { UniActivityIndicator, UniIonicons } from '@/common/components/uni';
 import { useAnimatedPress } from '@/hooks/useAnimatedPress';
+import { touchSlop } from '@/theme/metrics';
 import type { IconColors } from '@/theme/types';
-import { ICON_SIZES, styles } from './IconButton.styles';
+import { BUTTON_SIZES, ICON_SIZES, styles } from './IconButton.styles';
 import type { IconButtonProps } from './IconButton.types';
 
 /**
@@ -54,6 +55,7 @@ export function IconButton({
         onPressIn={onPressIn}
         onPressOut={onPressOut}
         disabled={disabled || loading}
+        hitSlop={touchSlop(BUTTON_SIZES[size])}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         accessibilityState={{ disabled: disabled || loading, busy: loading }}

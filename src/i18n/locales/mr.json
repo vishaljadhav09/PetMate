@@ -14,7 +14,8 @@
     "close": "बंद करा",
     "edit": "संपादित करा",
     "submit": "सबमिट करा",
-    "ok": "ठीक आहे"
+    "ok": "ठीक आहे",
+    "requiredLabel": "{{label}}, आवश्यक"
   },
   "tabs": {
     "discover": "शोधा",
@@ -194,8 +195,6 @@
     "breedPlaceholder": "उदा. लॅब्राडोर रिट्रिव्हर",
     "genderLabel": "लिंग",
     "dobLabel": "जन्मतारीख",
-    "dobPlaceholder": "YYYY-MM-DD",
-    "dobHelperText": "स्वरूप: YYYY-MM-DD",
     "vaccinationLabel": "लसीकरण अद्ययावत",
     "pedigreeLabel": "पेडिग्री / KCI नोंदणीकृत",
     "registrationNumberLabel": "नोंदणी क्रमांक",
@@ -388,7 +387,6 @@
     "messageLabel": "संदेश",
     "messagePlaceholder": "नमस्कार {{name}}, आधी पशुवैद्यकीय नोंदी शेअर करायला आवडेल...",
     "proposedDateLabel": "पसंतीची भेटीची तारीख",
-    "proposedDatePlaceholder": "YYYY-MM-DD",
     "sendRequestSubmit": "मॅच विनंती पाठवा",
     "requestSentSuccess": "जोडीची विनंती पाठवली.",
     "report": {
@@ -413,9 +411,10 @@
     "requestFor": "{{name}} साठी मॅच विनंती",
     "messageTo": "{{name}} साठी संदेश",
     "sendRequestAction": "जोडीची विनंती पाठवा",
-    "matchingFor": "{{name}} साठी जोडी शोधत आहात",
+    "forPet": "{{name}} साठी",
+    "studFee": "₹{{amount}} स्टड फी",
     "requestMatchFor": "{{name}} साठी जोडीची विनंती करा",
-    "docsVerified": "कागदपत्रे पडताळली",
+    "docsVerified": "कागदपत्रे ॲडमिनने पडताळली",
     "awayKm": "{{distance}} किमी अंतरावर",
     "stats": {
       "age": "वय",
@@ -428,7 +427,7 @@
     "temperamentTitle": "स्वभाव आणि टिपा",
     "healthDisclosure": "आरोग्य आणि लसीकरण माहिती",
     "vaccinationsLabel": "लसीकरण",
-    "vaccinationClaimed": "अद्ययावत",
+    "vaccinationClaimed": "अद्ययावत (मालकानुसार)",
     "screeningLabel": "तपासणी निकाल",
     "ageEligibilityLabel": "वय पात्रता",
     "eligibleValue": "पात्र ({{age}})",
@@ -506,7 +505,9 @@
     "weightInvalid": "वजन किलोमध्ये टाका",
     "coatTooLong": "४० अक्षरांपेक्षा कमी ठेवा",
     "neighborhoodTooLong": "८० अक्षरांपेक्षा कमी ठेवा",
-    "bioTooLong": "३०० अक्षरांपेक्षा कमी ठेवा"
+    "bioTooLong": "३०० अक्षरांपेक्षा कमी ठेवा",
+    "dateFuture": "तारीख भविष्यातील असू शकत नाही",
+    "datePast": "तारीख भूतकाळातील असू शकत नाही"
   },
   "auth": {
     "brandName": "PetMate",
@@ -524,5 +525,12 @@
     "remove": "जतन केलेल्यांमधून काढा",
     "addedToast": "निवडक यादीत जतन केले",
     "removedToast": "निवडक यादीतून काढले"
+  },
+  "datePicker": {
+    "placeholder": "YYYY-MM-DD",
+    "open": "{{label}} साठी कॅलेंडर उघडा",
+    "previousMonth": "मागील महिना",
+    "nextMonth": "पुढील महिना",
+    "chooseYear": "वर्ष आणि महिना निवडा"
   }
 }

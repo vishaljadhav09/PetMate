@@ -10,6 +10,7 @@ import {
   Switch,
   Text,
   PressableSurface,
+  SHEET_HEADER_SLOP,
 } from '@/common/components';
 import {
   DEFAULT_DISCOVER_FILTERS,
@@ -81,7 +82,7 @@ export function FilterSheet({
       headerActions={
         <PressableSurface
           onPress={() => setDraft(DEFAULT_DISCOVER_FILTERS)}
-          hitSlop={8}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: SHEET_HEADER_SLOP }}
           accessibilityRole="button"
           accessibilityLabel={t('discover.filters.reset')}
           style={styles.reset}

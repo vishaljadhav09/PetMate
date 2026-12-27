@@ -26,6 +26,8 @@ export interface SelectProps {
   error?: string;
   /** Whether the select is disabled. Defaults to `false`. */
   disabled?: boolean;
+  /** Marks the label with "*" and tells screen readers the field is required. */
+  required?: boolean;
   /** Size variant controlling the select dimensions. Defaults to `'md'`. */
   size?: ComponentSize;
 }

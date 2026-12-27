@@ -68,7 +68,7 @@ export function Snackbar({
         {message}
       </Text>
       {action && (
-        <Pressable onPress={action.onPress} accessibilityRole="button">
+        <Pressable onPress={action.onPress} hitSlop={12} accessibilityRole="button">
           <Text variant="bodySmall" weight="bold" style={styles.actionText}>
             {action.label}
           </Text>
