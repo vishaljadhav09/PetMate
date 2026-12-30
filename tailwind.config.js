@@ -12,13 +12,11 @@
  *   ink-secondary -> text.secondary          ink-muted -> text.muted
  *   brand-*       -> brand.*                 state-*   -> state.*
  *
- * `darkMode: 'media'` follows the OS color scheme automatically for now. It is
- * NOT yet wired to this app's existing manual light/dark toggle
- * (`src/theme/themeManager.ts`, still unistyles-driven) — that reconciliation
- * belongs to the full NativeWind cutover described in the `build-feature` skill.
+ * `darkMode: 'class'` because NativeWind crashes on web with 'media'. Light/dark is handled by
+ * unistyles (`src/theme/themeManager.ts`); `dark:` classes are not wired to that toggle.
  */
 module.exports = {
-  darkMode: 'media',
+  darkMode: 'class',
   content: ['./app/**/*.{js,jsx,ts,tsx}', './src/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
   theme: {

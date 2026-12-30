@@ -27,7 +27,8 @@ function getProjectId(): string | undefined {
 
 /** Shows the notification prompt if needed. Returns whether pushes are allowed. */
 export async function requestPushPermission(): Promise<boolean> {
-  if (!Device.isDevice) return false;
+  // `Device.isDevice` is true in a browser, and web push is not set up.
+  if (Platform.OS === 'web' || !Device.isDevice) return false;
 
   // Android 13+ only shows the prompt once a channel exists.
   if (Platform.OS === 'android') {

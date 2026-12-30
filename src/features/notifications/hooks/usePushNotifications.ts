@@ -1,6 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { configureNotificationHandler } from '../services/pushService';
 
 configureNotificationHandler();
@@ -12,6 +13,9 @@ configureNotificationHandler();
 export function usePushNotifications() {
   const router = useRouter();
   useEffect(() => {
+    // Notification taps are not available on web.
+    if (Platform.OS === 'web') return;
+
     const openRequests = () => router.push('/requests');
 
     const subscription = Notifications.addNotificationResponseReceivedListener(openRequests);
