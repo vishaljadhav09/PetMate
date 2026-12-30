@@ -5,6 +5,7 @@ interface EnvConfig {
   googleWebClientId: string;
   easProjectId: string;
   sentryDsn: string;
+  geocoderUrl: string;
   appEnv: 'development' | 'staging' | 'production';
   isDev: boolean;
   isProd: boolean;
@@ -21,6 +22,7 @@ export const env: EnvConfig = {
   googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '',
   easProjectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID ?? '',
   sentryDsn: process.env.EXPO_PUBLIC_SENTRY_DSN ?? '',
+  geocoderUrl: process.env.EXPO_PUBLIC_GEOCODER_URL ?? 'https://nominatim.openstreetmap.org/search',
   appEnv: (process.env.EXPO_PUBLIC_APP_ENV ?? 'development') as EnvConfig['appEnv'],
   get isDev() {
     return this.appEnv === 'development';

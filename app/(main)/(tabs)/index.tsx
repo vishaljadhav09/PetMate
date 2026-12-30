@@ -1,12 +1,10 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import {
-  Button,
   EmptyState,
-  Input,
   Loading,
   Notice,
   QueryRefreshControl,
@@ -15,7 +13,6 @@ import {
   ScreenHeader,
   Text,
 } from '@/common/components';
-import { usePermissionsStore } from '@/features/permissions/stores/permissionsStore';
 import { DiscoverSearchRow } from '@/features/pets/components/DiscoverSearchRow';
 import { DiscoveryMap } from '@/features/pets/components/DiscoveryMap';
 import { FilterSheet } from '@/features/pets/components/FilterSheet';
@@ -32,7 +29,6 @@ import {
 } from '@/features/pets/utils/discoverFilters';
 import type { DiscoverFilters } from '@/features/pets/utils/discoverFilters';
 import { useMyProfile } from '@/features/profile/hooks/useProfile';
-import { useCurrentLocation } from '@/hooks/useCurrentLocation';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useScreenDimensions } from '@/hooks/useScreenDimensions';
 import { hs, rf, vs } from '@/theme/metrics';
@@ -50,7 +46,6 @@ export default function DiscoverTab() {
   const { height: windowHeight } = useScreenDimensions();
   const isCompact = windowHeight < COMPACT_HEIGHT;
   const { data: myPets, isLoading: isMyPetsLoading } = useMyPets();
-  const location = useCurrentLocation();
   const { data: myProfile } = useMyProfile();
   const [matchingForPetId, setMatchingForPetId] = useState<string | undefined>(undefined);
   const [breedQuery, setBreedQuery] = useState('');
@@ -61,16 +56,8 @@ export default function DiscoverTab() {
   const [mapOpen, setMapOpen] = useState(false);
   const [mapSelectedId, setMapSelectedId] = useState<string | undefined>(undefined);
   const { data: savedIds } = useFavoritePetIds();
-  const [cityQuery, setCityQuery] = useState('');
   const debouncedBreed = useDebouncedValue(breedQuery);
   const debouncedDraft = useDebouncedValue(draftFilters, FILTER_PREVIEW_DELAY_MS);
-
-  // The startup prompts own the location dialog; wait for them, then read without asking again.
-  const permissionsAsked = usePermissionsStore((s) => s.askedForUserId !== null);
-  const { locate } = location;
-  useEffect(() => {
-    if (permissionsAsked) locate();
-  }, [permissionsAsked, locate]);
 
   const eligibleOwnPets = useMemo(
     () => (myPets ?? []).filter((pet) => pet.availableForMatching && isBreedingEligible(pet)),
@@ -80,10 +67,11 @@ export default function DiscoverTab() {
   const matchingForPet =
     eligibleOwnPets.find((pet) => pet.id === matchingForPetId) ?? eligibleOwnPets[0];
 
-  // Device location wins; once it has failed or been denied, search from the saved home address.
-  const deviceLocationSettled = location.status !== 'idle' && location.status !== 'loading';
+  // Distances are measured from the matching pet's address.
   const origin =
-    location.coordinates ?? (deviceLocationSettled ? myProfile?.homeLocation : undefined);
+    matchingForPet?.lat !== undefined && matchingForPet.lng !== undefined
+      ? { lat: matchingForPet.lat, lng: matchingForPet.lng }
+      : myProfile?.homeLocation;
 
   const searchArgs = (searchFilters: DiscoverFilters) =>
     origin && matchingForPet
@@ -129,13 +117,12 @@ export default function DiscoverTab() {
   const activeFilterCount = countActiveFilters(filters);
   const mapSelectedPet = results.find((pet) => pet.id === mapSelectedId) ?? results[0];
 
-  const subtitle =
-    myProfile?.city && matchingForPet
-      ? t('discover.subtitleNear', {
-          place: myProfile.city,
-          species: t(`discover.speciesPlural.${matchingForPet.species}`),
-        })
-      : t('discover.subtitle');
+  const subtitle = matchingForPet?.city
+    ? t('discover.subtitleNear', {
+        place: matchingForPet.city,
+        species: t(`discover.speciesPlural.${matchingForPet.species}`),
+      })
+    : t('discover.subtitle');
   const header = <ScreenHeader title={t('discover.title')} subtitle={subtitle} divider={false} />;
 
   if (isMyPetsLoading) {
@@ -161,45 +148,7 @@ export default function DiscoverTab() {
     );
   }
 
-  const isLocating = location.status === 'idle' || location.status === 'loading';
-  const needsLocation = !origin && !isLocating;
-  if (needsLocation) {
-    return (
-      <ScreenContainer contentWidth="wide" edges={[]}>
-        {header}
-        <View style={styles.locationForm}>
-          <Notice
-            tone="warning"
-            message={
-              location.status === 'denied'
-                ? t('discover.locationDenied')
-                : t('discover.locationUnavailable')
-            }
-          />
-          <Input
-            value={cityQuery}
-            onChangeText={setCityQuery}
-            placeholder={t('discover.cityPlaceholder')}
-            autoCapitalize="words"
-          />
-          <Button
-            title={t('discover.searchCityAction')}
-            fullWidth
-            disabled={!cityQuery.trim()}
-            onPress={() => location.setFromCity(cityQuery)}
-          />
-          <Button
-            title={t('discover.retryLocationAction')}
-            variant="outline"
-            fullWidth
-            onPress={() => location.request()}
-          />
-        </View>
-      </ScreenContainer>
-    );
-  }
-
-  const isLoading = nearby.isLoading || isLocating;
+  const isLoading = nearby.isLoading;
 
   function openPet(petId: string) {
     // The profile query has no distance: only the nearby search knows where the user is.
@@ -327,9 +276,6 @@ export default function DiscoverTab() {
 const styles = StyleSheet.create((theme) => ({
   listTop: {
     paddingTop: vs(10),
-  },
-  locationForm: {
-    gap: vs(12),
   },
   controls: {
     gap: vs(12),

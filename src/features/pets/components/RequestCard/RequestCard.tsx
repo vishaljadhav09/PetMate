@@ -5,6 +5,7 @@ import Toast from 'react-native-toast-message';
 import { Button, Card, Icon, Notice, PressableSurface, Text } from '@/common/components';
 import { useAuthStore } from '@/providers/auth/authStore';
 import { hs } from '@/theme/metrics';
+import { distanceBetweenKm } from '@/utils/distance';
 import { formatDay } from '@/utils/formatDate';
 import { friendlyError } from '@/utils/friendlyError';
 import { timeAgo } from '@/utils/timeAgo';
@@ -57,11 +58,13 @@ export function RequestCard({ request, direction }: RequestCardProps) {
   const counterpartName = counterpartOwner?.name ?? '';
   const counterpartFirstName = counterpartName.split(' ')[0];
   const hasRating = !!counterpartOwner && counterpartOwner.ratingCount > 0;
+  const distanceKm = distanceBetweenKm(myPet, counterpartPet);
   const proposed = [
     request.proposedDate
       ? t('requests.proposed', { date: formatDay(request.proposedDate, i18n.language) })
       : '',
     counterpartPet?.city ?? '',
+    distanceKm !== undefined ? t('discover.distanceAway', { distance: distanceKm }) : '',
   ]
     .filter(Boolean)
     .join(' · ');

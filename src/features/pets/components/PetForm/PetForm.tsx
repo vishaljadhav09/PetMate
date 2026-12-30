@@ -103,7 +103,9 @@ export function PetForm({
 }: PetFormProps) {
   const { t } = useTranslation();
   const userId = useAuthStore((s) => s.user?.id);
-  const location = useCurrentLocation();
+  const geocoder = useCurrentLocation();
+  const device = useCurrentLocation();
+  const [useDeviceLocation, setUseDeviceLocation] = useState(false);
   const [certificateUri, setCertificateUri] = useState<string | null>(null);
   const createPet = useCreatePet();
   const updatePet = useUpdatePet();
@@ -132,9 +134,6 @@ export function PetForm({
 
   const onSubmit = handleSubmit(async (values) => {
     const pausedStatus = breedingStatus === 'available' ? 'not_available' : breedingStatus;
-    // The listing sits at the address the owner entered, not wherever their phone happens to be.
-    // Device GPS is only a fallback when the address can't be geocoded. Edit mode keeps the
-    // stored location unless the address changed.
     const address = {
       addressLine: values.addressLine.trim(),
       city: values.city.trim(),
@@ -146,10 +145,11 @@ export function PetForm({
       (['addressLine', 'city', 'state', 'pincode'] as const).some(
         (field) => address[field] !== (defaultValues?.[field] ?? '').trim()
       );
-    let coordinates: Coordinates | null = null;
-    if (addressChanged) {
-      const gpsFallback = location.coordinates;
-      coordinates = (await location.setFromAddress(address)) ?? gpsFallback;
+    // The listing sits at the address the owner entered, unless they chose their current
+    // location. Edit mode keeps the stored location when neither changed.
+    let coordinates: Coordinates | null = useDeviceLocation ? device.coordinates : null;
+    if (!coordinates && addressChanged) {
+      coordinates = await geocoder.setFromAddress(address);
       if (!coordinates) {
         Toast.show({ type: 'error', text1: t('petForm.addressNotFound') });
         return;
@@ -528,16 +528,17 @@ export function PetForm({
         </Text>
         <Button
           title={
-            location.status === 'granted'
-              ? t('petForm.locationCaptured')
-              : t('petForm.locationUseCurrent')
+            useDeviceLocation ? t('petForm.locationCaptured') : t('petForm.locationUseCurrent')
           }
           variant="secondary"
           size="sm"
-          loading={location.status === 'loading'}
-          onPress={() => location.request()}
+          loading={device.status === 'loading'}
+          onPress={async () => {
+            if (useDeviceLocation) setUseDeviceLocation(false);
+            else setUseDeviceLocation((await device.request()) !== null);
+          }}
         />
-        {location.status === 'denied' && (
+        {(device.status === 'denied' || device.status === 'error') && (
           <Notice message={t('petForm.locationDenied')} tone="warning" />
         )}
       </View>

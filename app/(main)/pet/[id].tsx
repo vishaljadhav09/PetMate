@@ -29,6 +29,7 @@ import { getMatchIncompatibilityReason } from '@/features/pets/utils/matchCompat
 import { ownerPlace } from '@/features/pets/utils/ownerPlace';
 import { useAuthStore } from '@/providers/auth/authStore';
 import { hs, rf, vs } from '@/theme/metrics';
+import { distanceBetweenKm } from '@/utils/distance';
 import { formatMonthYear } from '@/utils/formatDate';
 
 interface FactProps {
@@ -100,7 +101,10 @@ export default function PetDetailScreen() {
     ? (getMatchIncompatibilityReason(senderPet, pet) ?? 'senderIneligible')
     : 'senderIneligible';
 
+  // Discover passes the distance from its chosen origin; elsewhere measure between the two pets.
   const parsedDistance = distanceKm ? Number(distanceKm) : NaN;
+  const petsDistanceKm = pet.ownerId === userId ? undefined : distanceBetweenKm(senderPet, pet);
+  const shownDistanceKm = Number.isFinite(parsedDistance) ? parsedDistance : petsDistanceKm;
   const place = ownerPlace(owner, pet.city);
   const certificatePath =
     pet.certificateShared || pet.ownerId === userId ? pet.certificatePath : undefined;
@@ -192,7 +196,7 @@ export default function PetDetailScreen() {
       hero={
         <PetHero
           pet={pet}
-          distanceKm={Number.isFinite(parsedDistance) ? parsedDistance : undefined}
+          distanceKm={shownDistanceKm}
           compact={isReportOpen || (isRequestOpen && !alreadyRequested)}
         />
       }

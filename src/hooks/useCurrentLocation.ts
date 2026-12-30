@@ -2,6 +2,7 @@ import * as Location from 'expo-location';
 import { useCallback, useState } from 'react';
 import { addressQueries } from '@/utils/address';
 import type { AddressParts } from '@/utils/address';
+import { geocodeArea } from '@/utils/geocode';
 
 export interface Coordinates {
   lat: number;
@@ -46,42 +47,28 @@ export function useCurrentLocation() {
   const locate = useCallback(() => readPosition(false), [readPosition]);
 
   /**
-   * Resolves a typed address to coordinates, trying each query in turn (most precise first) and
-   * using the first match. Used for pet and home addresses, and as the fallback when device
-   * location permission is denied.
+   * Resolves a typed address to coordinates. The device geocoder gets each query in turn (most
+   * precise first); if it has no answer, the pincode or city is looked up online.
    */
-  const setFromQueries = useCallback(async (queries: string[]): Promise<Coordinates | null> => {
+  const setFromAddress = useCallback(async (address: AddressParts): Promise<Coordinates | null> => {
     setStatus('loading');
+    let next: Coordinates | null = null;
     try {
-      for (const query of queries) {
+      for (const query of addressQueries(address)) {
         const [match] = await Location.geocodeAsync(query);
         if (match) {
-          const next = { lat: match.latitude, lng: match.longitude };
-          setCoordinates(next);
-          setStatus('granted');
-          return next;
+          next = { lat: match.latitude, lng: match.longitude };
+          break;
         }
       }
-      setStatus('error');
-      return null;
     } catch {
-      setStatus('error');
-      return null;
+      // No geocoder on this device, or Android without location permission.
     }
+    next ??= await geocodeArea(address);
+    if (next) setCoordinates(next);
+    setStatus(next ? 'granted' : 'error');
+    return next;
   }, []);
 
-  const setFromCity = useCallback(
-    (city: string) => {
-      const query = city.trim();
-      return query ? setFromQueries([query]) : Promise.resolve(null);
-    },
-    [setFromQueries]
-  );
-
-  const setFromAddress = useCallback(
-    (address: AddressParts) => setFromQueries(addressQueries(address)),
-    [setFromQueries]
-  );
-
-  return { coordinates, status, request, locate, setFromCity, setFromAddress };
+  return { coordinates, status, request, locate, setFromAddress };
 }
