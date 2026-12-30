@@ -222,7 +222,7 @@
     "litterRefPlaceholder": "ऐच्छिक",
     "litterRefHelp": "समान संदर्भ असलेल्या प्राण्यांना जवळच्या नात्याचा इशारा दाखवला जातो.",
     "certificateLabel": "पशुवैद्यकीय प्रमाणपत्र अपलोड करा",
-    "certificateHelp": "तुमचा पडताळणी बॅज तपासण्यासाठी वापरले जाते. तुम्ही शेअर केल्याशिवाय फक्त तुम्ही आणि PetMate ते पाहू शकता.",
+    "certificateHelp": "तुमचा पडताळणी बॅज तपासण्यासाठी वापरले जाते. तुम्ही शेअर केल्याशिवाय फक्त तुम्ही आणि Kinly ते पाहू शकता.",
     "certificateAdd": "निवडा",
     "certificateReplace": "बदला",
     "certificateSelected": "दस्तऐवज निवडला. जतन केल्यावर तो अपलोड होईल.",
@@ -442,8 +442,8 @@
     "previewDoc": "कागदपत्र पहा",
     "hideDoc": "कागदपत्र लपवा",
     "certificateLabel": "पशुवैद्यकीय प्रमाणपत्र",
-    "certificateReviewed": "PetMate पडताळणी पथकाने तपासले आहे.",
-    "certificateNotReviewed": "मालकाने अपलोड केले आहे. PetMate ने अजून तपासलेले नाही.",
+    "certificateReviewed": "Kinly पडताळणी पथकाने तपासले आहे.",
+    "certificateNotReviewed": "मालकाने अपलोड केले आहे. Kinly ने अजून तपासलेले नाही.",
     "certificateLoadFailed": "कागदपत्र लोड करता आले नाही."
   },
   "errorBoundary": {
@@ -510,8 +510,8 @@
     "datePast": "तारीख भूतकाळातील असू शकत नाही"
   },
   "auth": {
-    "brandName": "PetMate",
-    "welcomeTitle": "PetMate मध्ये स्वागत आहे",
+    "brandName": "Kinly",
+    "welcomeTitle": "Kinly मध्ये स्वागत आहे",
     "welcomeSubtitle": "तुमच्या प्राण्यासाठी घराजवळ विश्वासार्ह प्रजनन जोडीदार शोधा.",
     "continueWithGoogle": "Google सह पुढे जा",
     "signInFailed": "साइन इन अयशस्वी. कृपया पुन्हा प्रयत्न करा."

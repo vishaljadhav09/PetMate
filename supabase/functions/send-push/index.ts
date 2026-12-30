@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
     if (r.status === 'accepted') {
       userId = r.sender_id;
       title = 'Request accepted';
-      body = 'Open PetMate to see contact details.';
+      body = 'Open Kinly to see contact details.';
     } else if (r.status === 'declined') {
       userId = r.sender_id;
       title = 'Request declined';

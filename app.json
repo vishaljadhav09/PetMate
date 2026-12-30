@@ -1,9 +1,10 @@
 {
   "expo": {
-    "name": "PetMate",
+    "name": "Kinly",
     "slug": "my-app",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "scheme": "petmate",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -24,7 +25,7 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png",
-        "backgroundColor": "#3B4C39"
+        "backgroundColor": "#FAF7F0"
       },
       "package": "com.petmate.app",
       "googleServicesFile": "./google-services.json"
@@ -54,11 +55,11 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "imageWidth": 200,
+          "imageWidth": 288,
           "resizeMode": "contain",
-          "backgroundColor": "#F8F3EB",
+          "backgroundColor": "#FAF7F0",
           "dark": {
-            "image": "./assets/splash-icon.png",
+            "image": "./assets/splash-icon-dark.png",
             "backgroundColor": "#151A14"
           }
         }
@@ -79,16 +80,22 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "PetMate uses your location to find breeding partners near you. Your exact home location is never shown to others."
+          "locationWhenInUsePermission": "Kinly uses your location to find breeding partners near you. Your exact home location is never shown to others."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "PetMate needs access to your photos so you can add pictures of your pet."
+          "photosPermission": "Kinly needs access to your photos so you can add pictures of your pet."
         }
       ],
-      "expo-notifications"
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#234E3E"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

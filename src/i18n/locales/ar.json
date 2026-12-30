@@ -220,7 +220,7 @@
     "litterRefPlaceholder": "اختياري",
     "litterRefHelp": "تظهر الحيوانات ذات المرجع نفسه تحذيرًا من القرابة.",
     "certificateLabel": "رفع الشهادة البيطرية",
-    "certificateHelp": "تُستخدم لمراجعة شارة التوثيق. لا يراها سواك وPetMate إلا إذا شاركتها.",
+    "certificateHelp": "تُستخدم لمراجعة شارة التوثيق. لا يراها سواك وKinly إلا إذا شاركتها.",
     "certificateAdd": "اختيار",
     "certificateReplace": "استبدال",
     "certificateSelected": "تم اختيار الوثيقة. ستُرفع عند الحفظ.",
@@ -439,8 +439,8 @@
     "previewDoc": "معاينة المستند",
     "hideDoc": "إخفاء المستند",
     "certificateLabel": "الشهادة البيطرية",
-    "certificateReviewed": "راجعه فريق التحقق في PetMate.",
-    "certificateNotReviewed": "رفعه المالك ولم يراجعه PetMate بعد.",
+    "certificateReviewed": "راجعه فريق التحقق في Kinly.",
+    "certificateNotReviewed": "رفعه المالك ولم يراجعه Kinly بعد.",
     "certificateLoadFailed": "تعذر تحميل المستند."
   },
   "errorBoundary": {
@@ -507,8 +507,8 @@
     "datePast": "لا يمكن أن يكون التاريخ في الماضي"
   },
   "auth": {
-    "brandName": "PetMate",
-    "welcomeTitle": "مرحبًا بك في PetMate",
+    "brandName": "Kinly",
+    "welcomeTitle": "مرحبًا بك في Kinly",
     "welcomeSubtitle": "اعثر على شريك تزاوج موثوق لحيوانك الأليف بالقرب منك.",
     "continueWithGoogle": "المتابعة باستخدام Google",
     "signInFailed": "فشل تسجيل الدخول. يرجى المحاولة مرة أخرى."

@@ -33,7 +33,7 @@ export async function requestPushPermission(): Promise<boolean> {
   // Android 13+ only shows the prompt once a channel exists.
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
-      name: 'PetMate',
+      name: 'Kinly',
       importance: Notifications.AndroidImportance.DEFAULT,
     });
   }

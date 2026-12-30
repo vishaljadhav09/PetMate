@@ -222,7 +222,7 @@
     "litterRefPlaceholder": "Optional",
     "litterRefHelp": "Pets with the same reference are shown a close-relative warning.",
     "certificateLabel": "Upload vet certificate",
-    "certificateHelp": "Used to review your verified badge. Only you and PetMate can see it unless you share it.",
+    "certificateHelp": "Used to review your verified badge. Only you and Kinly can see it unless you share it.",
     "certificateAdd": "Choose",
     "certificateReplace": "Replace",
     "certificateSelected": "Document selected. It uploads when you save.",
@@ -442,8 +442,8 @@
     "previewDoc": "Preview document",
     "hideDoc": "Hide document",
     "certificateLabel": "Vet certificate",
-    "certificateReviewed": "Reviewed by the PetMate verification team.",
-    "certificateNotReviewed": "Uploaded by the owner. Not yet reviewed by PetMate.",
+    "certificateReviewed": "Reviewed by the Kinly verification team.",
+    "certificateNotReviewed": "Uploaded by the owner. Not yet reviewed by Kinly.",
     "certificateLoadFailed": "Could not load the document."
   },
   "errorBoundary": {
@@ -510,8 +510,8 @@
     "datePast": "Date can't be in the past"
   },
   "auth": {
-    "brandName": "PetMate",
-    "welcomeTitle": "Welcome to PetMate",
+    "brandName": "Kinly",
+    "welcomeTitle": "Welcome to Kinly",
     "welcomeSubtitle": "Find trusted breeding partners for your pet, close to home.",
     "continueWithGoogle": "Continue with Google",
     "signInFailed": "Sign in failed. Please try again."
