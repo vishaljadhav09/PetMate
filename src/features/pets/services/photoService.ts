@@ -42,16 +42,19 @@ export async function pickImage(): Promise<string | null> {
 }
 
 /** Resizes and compresses on the phone to save bandwidth and storage. */
-async function compressImage(uri: string, width: number): Promise<string> {
+async function compressImage(uri: string, width: number, base64 = false) {
   const rendered = await ImageManipulator.manipulate(uri).resize({ width }).renderAsync();
-  const saved = await rendered.saveAsync({ compress: JPEG_QUALITY, format: SaveFormat.JPEG });
-  return saved.uri;
+  return rendered.saveAsync({ compress: JPEG_QUALITY, format: SaveFormat.JPEG, base64 });
+}
+
+function base64ToBytes(base64: string): ArrayBuffer {
+  return Uint8Array.from(atob(base64), (char) => char.charCodeAt(0)).buffer;
 }
 
 /** Uploads a pet photo to Cloudinary using a signature from the `cloudinary-sign` function. */
 export async function uploadPetPhoto(localUri: string): Promise<string> {
   const client = requireSupabase();
-  const compressedUri = await compressImage(localUri, PHOTO_WIDTH);
+  const { uri: compressedUri } = await compressImage(localUri, PHOTO_WIDTH);
 
   const { data, error } = await client.functions.invoke<CloudinarySignature>('cloudinary-sign');
   if (error || !data) throw error ?? new Error('Could not get an upload signature');
@@ -86,8 +89,10 @@ export async function uploadCertificate(
   localUri: string
 ): Promise<string> {
   const client = requireSupabase();
-  const compressedUri = await compressImage(localUri, CERTIFICATE_WIDTH);
-  const bytes = await (await fetch(compressedUri)).arrayBuffer();
+  // Take the data from the manipulator: `fetch` on a local file URI fails on Android.
+  const { base64 } = await compressImage(localUri, CERTIFICATE_WIDTH, true);
+  if (!base64) throw new Error('Could not read the compressed image');
+  const bytes = base64ToBytes(base64);
 
   const path = `${userId}/${petId}-${Date.now()}.jpg`;
   const { error } = await client.storage

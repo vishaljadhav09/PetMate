@@ -8,6 +8,7 @@ import { friendlyError } from '@/utils/friendlyError';
 import { useUpdatePet } from '../../hooks/usePets';
 import type { BreedingStatus, Pet } from '../../types/pet.types';
 import { ageLabel, isBreedingEligible } from '../../utils/breedingEligibility';
+import { CertificatePreview } from '../CertificatePreview';
 import { PetAvatar } from '../PetAvatar';
 import { styles } from './MyPetCard.styles';
 
@@ -31,6 +32,7 @@ export function MyPetCard({ pet, onEdit, onViewMatches }: MyPetCardProps) {
   const { t } = useTranslation();
   const updatePet = useUpdatePet();
   const [isStatusOpen, setIsStatusOpen] = useState(false);
+  const [isDocOpen, setIsDocOpen] = useState(false);
   const available = pet.availableForMatching;
   const status = pet.breedingStatus;
   const age = ageLabel(pet.dateOfBirth);
@@ -74,12 +76,21 @@ export function MyPetCard({ pet, onEdit, onViewMatches }: MyPetCardProps) {
   );
   if (pet.certificatePath) {
     docStatus = (
-      <View style={styles.docRow}>
-        <Icon name="document-text-outline" size={12} variant="primary" />
-        <Text style={styles.docText} numberOfLines={1}>
-          {pet.verified ? t('myPets.vetDocVerified') : t('myPets.docUploaded')}
-        </Text>
-      </View>
+      <PressableSurface
+        onPress={() => setIsDocOpen((current) => !current)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: isDocOpen }}
+        hitSlop={{ left: 8, right: 8 }}
+        style={styles.footerLink}
+      >
+        <View style={styles.docRow}>
+          <Icon name="document-text-outline" size={12} variant="primary" />
+          <Text style={styles.docText} numberOfLines={1}>
+            {pet.verified ? t('myPets.vetDocVerified') : t('myPets.docUploaded')}
+          </Text>
+          <Icon name={isDocOpen ? 'chevron-up' : 'chevron-down'} size={12} variant="primary" />
+        </View>
+      </PressableSurface>
     );
   }
 
@@ -164,6 +175,10 @@ export function MyPetCard({ pet, onEdit, onViewMatches }: MyPetCardProps) {
           <Text style={styles.hidden}>{t('myPets.hidden')}</Text>
         )}
       </View>
+
+      {!!pet.certificatePath && isDocOpen && (
+        <CertificatePreview path={pet.certificatePath} verified={pet.verified} />
+      )}
 
       <BottomSheet
         visible={isStatusOpen}

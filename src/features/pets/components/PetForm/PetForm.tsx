@@ -206,6 +206,7 @@ export function PetForm({
         });
       }
 
+      let certificateFailed = false;
       if (certificateUri && userId && savedPetId) {
         try {
           const uploadedPath = await uploadCertificate(userId, savedPetId, certificateUri);
@@ -216,15 +217,21 @@ export function PetForm({
           if (certificatePath) {
             await removeCertificate(certificatePath).catch(() => undefined);
           }
-        } catch {
-          Toast.show({ type: 'error', text1: t('petForm.certificateUploadFailed') });
+        } catch (error) {
+          if (__DEV__) console.error('[PetForm] certificate upload failed', error);
+          certificateFailed = true;
         }
       }
 
-      Toast.show({
-        type: 'success',
-        text1: mode === 'create' ? t('petForm.createSuccess') : t('petForm.updateSuccess'),
-      });
+      // One toast only: a second one would replace the certificate error before it could be read.
+      if (certificateFailed) {
+        Toast.show({ type: 'error', text1: t('petForm.certificateUploadFailed') });
+      } else {
+        Toast.show({
+          type: 'success',
+          text1: mode === 'create' ? t('petForm.createSuccess') : t('petForm.updateSuccess'),
+        });
+      }
       onSuccess();
     } catch (error) {
       Toast.show({
