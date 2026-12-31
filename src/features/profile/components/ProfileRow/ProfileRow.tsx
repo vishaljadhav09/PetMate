@@ -49,12 +49,7 @@ export function ProfileRow({
 
   if (!onPress) return <View style={styles.row(divider)}>{content}</View>;
   return (
-    <PressableSurface
-      onPress={onPress}
-      style={styles.row(divider)}
-      accessibilityRole="button"
-      accessibilityLabel={title}
-    >
+    <PressableSurface onPress={onPress} style={styles.row(divider)} accessibilityRole="button">
       {content}
     </PressableSurface>
   );

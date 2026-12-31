@@ -27,8 +27,29 @@ describe.each([
     }
   });
 
+  // BUG-013
+  it('keeps subtle text above WCAG AA contrast on every surface it sits on', () => {
+    for (const background of [colors.background.app, colors.background.surface]) {
+      expect(contrastRatio(colors.text.subtle, background)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it('keeps inverse button labels readable on primary and secondary brand colors', () => {
     expect(contrastRatio(colors.text.inverse, colors.brand.primary)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(colors.text.inverse, colors.brand.secondary)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // BUG-036
+  it('keeps notice text above WCAG AA contrast on its tint', () => {
+    const { state } = colors;
+    const pairs = [
+      [state.warning, state.warningBg],
+      [state.error, state.errorBg],
+      [state.success, state.successBg],
+    ];
+    // Dark mode uses see-through tints; the browser scan checks those.
+    for (const [text, tint] of pairs.filter(([, background]) => background.startsWith('#'))) {
+      expect(contrastRatio(text, tint)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

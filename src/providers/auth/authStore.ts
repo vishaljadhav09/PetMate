@@ -36,17 +36,21 @@ export const useAuthStore = create<AuthState>((set) => ({
       return;
     }
 
-    const { data } = await supabase.auth.getSession();
+    // A failed read must not leave the app on the loading state: treat it as signed out.
+    const session = await supabase.auth
+      .getSession()
+      .then(({ data }) => data.session)
+      .catch(() => null);
     set({
-      session: data.session,
-      user: data.session?.user ?? null,
-      isAuthenticated: !!data.session,
+      session,
+      user: session?.user ?? null,
+      isAuthenticated: !!session,
       isLoading: false,
     });
 
     unsubscribe?.();
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      set({ session, user: session?.user ?? null, isAuthenticated: !!session });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
+      set({ session: next, user: next?.user ?? null, isAuthenticated: !!next });
     });
     unsubscribe = () => listener.subscription.unsubscribe();
   },

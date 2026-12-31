@@ -46,7 +46,7 @@ export function ReportPetCard({ petId, onClose }: ReportPetCardProps) {
     } catch (error) {
       Toast.show({
         type: 'error',
-        text1: friendlyError(error, t),
+        text1: friendlyError(error, t, 'petDetail.report.duplicate'),
       });
     }
   });

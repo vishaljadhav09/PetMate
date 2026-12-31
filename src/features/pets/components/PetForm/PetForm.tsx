@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -30,7 +30,12 @@ import { friendlyError } from '@/utils/friendlyError';
 import { useCreatePet, useSavePetAddress, useUpdatePet } from '../../hooks/usePets';
 import { petSchema } from '../../schemas/petSchema';
 import type { PetFormData } from '../../schemas/petSchema';
-import { pickImage, removeCertificate, uploadCertificate } from '../../services/photoService';
+import {
+  pickImage,
+  removeCertificate,
+  removePetPhotos,
+  uploadCertificate,
+} from '../../services/photoService';
 import type {
   BreedingStatus,
   CreatePetData,
@@ -40,8 +45,8 @@ import type {
 } from '../../types';
 import {
   ageLabel,
-  BREEDING_MIN_AGE_MONTHS,
   isBreedingEligible,
+  minBreedingAgeMonths,
 } from '../../utils/breedingEligibility';
 import { BreedField } from '../BreedField';
 import { PhotoPicker } from '../PhotoPicker';
@@ -107,6 +112,10 @@ export function PetForm({
   const device = useCurrentLocation();
   const [useDeviceLocation, setUseDeviceLocation] = useState(false);
   const [certificateUri, setCertificateUri] = useState<string | null>(null);
+  // Set once the pet exists, so trying again after a later step failed doesn't add it twice.
+  const createdPetId = useRef<string | undefined>(undefined);
+  // Photos taken out of the form. Deleted only after saving, because the owner may still cancel.
+  const removedPhotos = useRef<string[]>([]);
   const createPet = useCreatePet();
   const updatePet = useUpdatePet();
   const savePetAddress = useSavePetAddress();
@@ -115,7 +124,7 @@ export function PetForm({
     handleSubmit,
     watch,
     setValue,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<PetFormData>({
     resolver: zodResolver(petSchema),
     defaultValues: { ...EMPTY_DEFAULTS, ...defaultValues },
@@ -125,7 +134,6 @@ export function PetForm({
   const pedigreeCertified = watch('pedigreeCertified');
   const studTermsType = watch('studTermsType');
   const availableForMatching = watch('availableForMatching');
-  const isSaving = createPet.isPending || updatePet.isPending || savePetAddress.isPending;
 
   const handlePickCertificate = async () => {
     const uri = await pickImage();
@@ -170,7 +178,8 @@ export function PetForm({
       description: values.description?.trim() ?? '',
       studTerms: {
         type: values.studTermsType,
-        feeAmount: values.studTermsType === 'fixedFee' ? Number(values.studFeeAmount) : undefined,
+        feeAmount:
+          values.studTermsType === 'fixedFee' ? Number(values.studFeeAmount?.trim()) : undefined,
       },
       city: address.city,
       photos: values.photos,
@@ -185,13 +194,14 @@ export function PetForm({
     };
 
     try {
-      let savedPetId = petId;
-      if (mode === 'create' && coordinates) {
+      let savedPetId = petId ?? createdPetId.current;
+      if (!savedPetId && mode === 'create' && coordinates) {
         const created = await createPet.mutateAsync({ ...data, location: coordinates });
         savedPetId = created.id;
-      } else if (petId) {
+        createdPetId.current = created.id;
+      } else if (savedPetId) {
         await updatePet.mutateAsync({
-          id: petId,
+          id: savedPetId,
           data: coordinates ? { ...data, location: coordinates } : data,
         });
       }
@@ -205,6 +215,10 @@ export function PetForm({
           },
         });
       }
+
+      // Best effort: a leftover photo must not fail the save.
+      removePetPhotos(removedPhotos.current).catch(() => undefined);
+      removedPhotos.current = [];
 
       let certificateFailed = false;
       if (certificateUri && userId && savedPetId) {
@@ -243,9 +257,10 @@ export function PetForm({
 
   let ageNotice = null;
   const dateOfBirth = watch('dateOfBirth');
+  const breed = watch('breed');
   if (/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) && !Number.isNaN(Date.parse(dateOfBirth))) {
     const age = ageLabel(dateOfBirth);
-    const eligible = isBreedingEligible({ species, dateOfBirth });
+    const eligible = isBreedingEligible({ species, breed, dateOfBirth });
     ageNotice = (
       <View style={[styles.age, !eligible && styles.ageWarning]}>
         <Icon
@@ -258,7 +273,7 @@ export function PetForm({
             style={[styles.ageText, styles.ageLabel, !eligible && styles.ageTextWarning]}
           >{`${t('petForm.ageLabel', { years: age.years, months: age.months })} · `}</Text>
           {t(eligible ? 'petForm.ageOk' : 'petForm.ageTooYoung', {
-            months: BREEDING_MIN_AGE_MONTHS[species],
+            months: minBreedingAgeMonths(species, breed),
           })}
         </Text>
       </View>
@@ -444,7 +459,13 @@ export function PetForm({
         name="photos"
         control={control}
         render={({ field: { value, onChange } }) => (
-          <PhotoPicker value={value} onChange={onChange} />
+          <PhotoPicker
+            value={value}
+            onChange={(photos) => {
+              removedPhotos.current.push(...value.filter((url) => !photos.includes(url)));
+              onChange(photos);
+            }}
+          />
         )}
       />
 
@@ -587,7 +608,8 @@ export function PetForm({
       title={mode === 'create' ? t('petForm.submit') : t('petForm.submitEdit')}
       size="lg"
       onPress={onSubmit}
-      loading={isSaving}
+      // Covers looking up the address and uploading too, so a second tap can't save twice.
+      loading={isSubmitting}
       fullWidth
     />
   );

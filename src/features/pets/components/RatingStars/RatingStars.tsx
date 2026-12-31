@@ -10,10 +10,19 @@ export interface RatingStarsProps {
 const STAR_VALUES = [1, 2, 3, 4, 5] as const;
 const STAR_GLYPH = '★';
 
+function outOfFive(value: number): string {
+  return `${value}/${STAR_VALUES.length}`;
+}
+
 /** Interactive when `onChange` is given, a read-only display otherwise. */
 export function RatingStars({ value, onChange, size = 22 }: RatingStarsProps) {
   return (
-    <View style={[styles.row, !!onChange && styles.rowInteractive]}>
+    <View
+      style={[styles.row, !!onChange && styles.rowInteractive]}
+      accessible={!onChange}
+      accessibilityRole={onChange ? 'radiogroup' : 'image'}
+      accessibilityLabel={outOfFive(value)}
+    >
       {STAR_VALUES.map((starValue) => {
         const star = (
           <Text
@@ -33,8 +42,9 @@ export function RatingStars({ value, onChange, size = 22 }: RatingStarsProps) {
           <Pressable
             key={starValue}
             onPress={() => onChange(starValue)}
-            accessibilityRole="button"
-            accessibilityLabel={`${starValue}`}
+            accessibilityRole="radio"
+            accessibilityLabel={outOfFive(starValue)}
+            accessibilityState={{ checked: starValue === value }}
           >
             <View style={styles.target}>{star}</View>
           </Pressable>

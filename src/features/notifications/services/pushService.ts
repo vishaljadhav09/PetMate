@@ -3,6 +3,8 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { env } from '@/config/env';
+import i18n from '@/i18n/config';
+import type { AppLanguage } from '@/i18n/language';
 import { supabase } from '@/integrations/supabase';
 
 const ANDROID_CHANNEL_ID = 'default';
@@ -57,10 +59,17 @@ export async function registerPushToken(userId: string): Promise<string | null> 
   const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
   const { error } = await supabase
     .from('profile_private')
-    .update({ push_token: token })
+    .update({ push_token: token, language: i18n.language })
     .eq('id', userId);
   if (error) throw error;
   return token;
+}
+
+/** Sends later pushes in this language. `registerPushToken` saves it again at every start. */
+export async function savePushLanguage(userId: string, language: AppLanguage): Promise<void> {
+  if (!supabase) return;
+  const { error } = await supabase.from('profile_private').update({ language }).eq('id', userId);
+  if (error) throw error;
 }
 
 /** Stops pushes to this account on this device. Call before signing out. */

@@ -35,7 +35,7 @@ export const lightColors: ThemeColors = {
     secondary: '#44403C',
     tertiary: '#6B655E',
     muted: '#6B655E',
-    subtle: '#8C857D',
+    subtle: '#746D65',
     inverse: '#FFFFFF',
     accent: '#B45309',
     link: '#1F4E3D',
@@ -72,7 +72,7 @@ export const lightColors: ThemeColors = {
   state: {
     success: '#1F4E3D',
     successBg: '#E9EDEC',
-    warning: '#B45309',
+    warning: '#AD5008',
     warningBg: '#FBEBCF',
     error: '#9A3412',
     errorBg: '#F4EAE7',

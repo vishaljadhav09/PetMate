@@ -6,6 +6,7 @@ import { StyleSheet } from 'react-native-unistyles';
 import {
   Button,
   Icon,
+  LoadError,
   Loading,
   Notice,
   QueryRefreshControl,
@@ -35,7 +36,8 @@ export default function ProfileTab() {
   const router = useRouter();
   const tabBarPadding = useBottomPadding();
   const email = useAuthStore((s) => s.user?.email);
-  const { data: profile, isLoading: isProfileLoading } = useMyProfile();
+  const profileQuery = useMyProfile();
+  const profile = profileQuery.data;
   const { data: myPets } = useMyPets();
   const { data: requests } = useMatchRequests();
   const { data: favoriteIds } = useFavoritePetIds();
@@ -43,10 +45,22 @@ export default function ProfileTab() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteDialogVisible, setIsDeleteDialogVisible] = useState(false);
 
-  if (isProfileLoading || !profile) {
+  if (!profile) {
     return (
       <ScreenContainer edges={[]}>
-        <Loading fullScreen />
+        {profileQuery.isError ? (
+          <>
+            <LoadError error={profileQuery.error} onRetry={() => profileQuery.refetch()} />
+            <Button
+              title={t('profile.signOutAction')}
+              variant="ghost"
+              fullWidth
+              onPress={signOut}
+            />
+          </>
+        ) : (
+          <Loading fullScreen />
+        )}
       </ScreenContainer>
     );
   }
@@ -122,6 +136,7 @@ export default function ProfileTab() {
             subtitle={t('profile.alertsHint')}
             trailing={
               <Switch
+                accessibilityLabel={t('profile.alertsTitle')}
                 value={profile.matchAlerts}
                 onValueChange={(next) => setMatchAlerts.mutate(next)}
               />

@@ -4,7 +4,7 @@ import { I18nManager, Pressable, View } from 'react-native';
 import { Icon } from '@/common/components/Icon';
 import { Text } from '@/common/components/Text';
 import { daysInMonth, firstWeekday, parseIsoDay, todayIso, toIsoDay } from '@/utils/dateInput';
-import { formatMonthName, formatMonthYear, formatWeekdayName } from '@/utils/formatDate';
+import { formatDay, formatMonthName, formatMonthYear, formatWeekdayName } from '@/utils/formatDate';
 import { styles } from './Calendar.styles';
 
 const DEFAULT_MIN_DATE = '1970-01-01';
@@ -145,7 +145,7 @@ export function Calendar({ value, minDate = DEFAULT_MIN_DATE, maxDate, onSelect 
           onPress={() => setView('years')}
           style={styles.title}
           accessibilityRole="button"
-          accessibilityLabel={t('datePicker.chooseYear')}
+          accessibilityLabel={`${formatMonthYear(`${shownKey}-01`, i18n.language)}, ${t('datePicker.chooseYear')}`}
         >
           <Text style={styles.titleText}>{formatMonthYear(`${shownKey}-01`, i18n.language)}</Text>
           <Icon name="chevron-down" size={14} />
@@ -177,7 +177,7 @@ export function Calendar({ value, minDate = DEFAULT_MIN_DATE, maxDate, onSelect 
             <View key={iso} style={styles.dayCell}>
               <Cell
                 label={String(i + 1)}
-                accessibilityLabel={iso}
+                accessibilityLabel={formatDay(iso, i18n.language)}
                 selected={iso === value}
                 disabled={iso < minDate || iso > max}
                 onPress={() => onSelect(iso)}

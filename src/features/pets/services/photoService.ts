@@ -77,6 +77,13 @@ export async function uploadPetPhoto(localUri: string): Promise<string> {
   return json.secure_url;
 }
 
+/** Deletes my photos that no pet uses any more. The `delete-photos` function checks both. */
+export async function removePetPhotos(urls: string[]): Promise<void> {
+  if (urls.length === 0) return;
+  const { error } = await requireSupabase().functions.invoke('delete-photos', { body: { urls } });
+  if (error) throw error;
+}
+
 /**
  * Uploads a health/pedigree document to the private bucket. Returns its storage path.
  *

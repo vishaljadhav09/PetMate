@@ -34,6 +34,9 @@ npm run format:check       # Check formatting
 npm run validate           # All checks (type-check + lint + format)
 npm test                   # Run tests
 npm run test:coverage      # Coverage report
+npm run test:e2e:build     # Build the web app with a fake backend (before the two below)
+npm run test:e2e           # Browser tests of the main flows
+npm run test:a11y          # WCAG scan of every screen, light and dark
 ```
 
 ## Project Structure
@@ -150,7 +153,7 @@ Gracefully handles missing env vars - app boots and works without Supabase confi
 - **Action**: Button, IconButton
 - **Data Display**: Text, Avatar, Badge, Card, Chip, DetailRow, ListItem, Tag
 - **Disclosure**: Accordion
-- **Feedback**: EmptyState, ErrorBoundary, Loading, Notice, ProgressBar, Skeleton, Snackbar
+- **Feedback**: EmptyState, ErrorBoundary, LoadError, Loading, Notice, ProgressBar, Skeleton, Snackbar
 - **Form**: Checkbox, FormField, Input, RadioGroup, SearchBar, SegmentedControl, Select, Switch, TextArea
 - **Layout**: Divider, ResponsiveList, ScreenContainer, ScreenHeader
 - **Overlay**: Dialog, Menu

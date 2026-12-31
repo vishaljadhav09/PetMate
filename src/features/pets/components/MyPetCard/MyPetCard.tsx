@@ -7,7 +7,11 @@ import { touchSlop } from '@/theme/metrics';
 import { friendlyError } from '@/utils/friendlyError';
 import { useUpdatePet } from '../../hooks/usePets';
 import type { BreedingStatus, Pet } from '../../types/pet.types';
-import { ageLabel, isBreedingEligible } from '../../utils/breedingEligibility';
+import {
+  ageLabel,
+  isBreedingEligible,
+  minBreedingAgeMonths,
+} from '../../utils/breedingEligibility';
 import { CertificatePreview } from '../CertificatePreview';
 import { PetAvatar } from '../PetAvatar';
 import { styles } from './MyPetCard.styles';
@@ -58,7 +62,12 @@ export function MyPetCard({ pet, onEdit, onViewMatches }: MyPetCardProps) {
     setIsStatusOpen(false);
     if (next === status) return;
     try {
-      await updatePet.mutateAsync({ id: pet.id, data: { breedingStatus: next } });
+      const saved = await updatePet.mutateAsync({ id: pet.id, data: { breedingStatus: next } });
+      // The database quietly keeps a pet unavailable while it is below breeding age.
+      if (saved.breedingStatus !== next) {
+        const months = minBreedingAgeMonths(pet.species, pet.breed);
+        Toast.show({ type: 'error', text1: t('petForm.ageTooYoung', { months }) });
+      }
     } catch (error) {
       Toast.show({ type: 'error', text1: friendlyError(error, t) });
     }
@@ -124,7 +133,7 @@ export function MyPetCard({ pet, onEdit, onViewMatches }: MyPetCardProps) {
               hitSlop={touchSlop(28)}
               style={styles.statusChip(status)}
               accessibilityRole="button"
-              accessibilityLabel={t('myPets.statusTitle', { name: pet.name })}
+              accessibilityLabel={`${t('myPets.statusTitle', { name: pet.name })}: ${t(STATUS_LABEL_KEYS[status])}`}
             >
               <Text style={styles.statusText(status)}>{t(STATUS_LABEL_KEYS[status])}</Text>
               <Icon name="chevron-down" size={12} variant={available ? 'primary' : 'tertiary'} />
@@ -195,7 +204,7 @@ export function MyPetCard({ pet, onEdit, onViewMatches }: MyPetCardProps) {
               onPress={() => chooseStatus(option)}
               style={styles.option(selected)}
               accessibilityRole="radio"
-              accessibilityState={{ selected }}
+              accessibilityState={{ selected, checked: selected }}
             >
               <Text style={styles.optionLabel(selected)}>{t(STATUS_LABEL_KEYS[option])}</Text>
               {selected && <Icon name="checkmark" size={16} variant="primary" />}

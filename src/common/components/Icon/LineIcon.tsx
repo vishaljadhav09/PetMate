@@ -217,9 +217,11 @@ export interface LineIconProps {
   size?: number;
   color?: string;
   accessibilityLabel?: string;
+  accessibilityRole?: 'image';
+  'aria-hidden'?: boolean;
 }
 
-export function LineIcon({ name, size = 24, color, accessibilityLabel }: LineIconProps) {
+export function LineIcon({ name, size = 24, color, ...accessibility }: LineIconProps) {
   const entry = BY_ICON_NAME[name];
   if (!entry) return null;
 
@@ -233,8 +235,7 @@ export function LineIcon({ name, size = 24, color, accessibilityLabel }: LineIco
       strokeWidth={STROKE_WIDTH}
       strokeLinecap="round"
       strokeLinejoin="round"
-      accessibilityRole="image"
-      accessibilityLabel={accessibilityLabel}
+      {...accessibility}
     >
       {SHAPES[entry.shape]}
     </Svg>

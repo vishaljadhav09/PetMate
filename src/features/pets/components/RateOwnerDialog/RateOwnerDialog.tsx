@@ -45,7 +45,7 @@ export function RateOwnerDialog({
     } catch (error) {
       Toast.show({
         type: 'error',
-        text1: friendlyError(error, t),
+        text1: friendlyError(error, t, 'requests.rate.duplicate'),
       });
     }
   });
@@ -56,7 +56,12 @@ export function RateOwnerDialog({
       onDismiss={onDismiss}
       title={t('requests.rate.title', { name: ratedUserName })}
       actions={[
-        { label: t('requests.rate.submit'), onPress: () => onSubmit(), variant: 'primary' },
+        {
+          label: t('requests.rate.submit'),
+          onPress: () => onSubmit(),
+          variant: 'primary',
+          loading: createRating.isPending,
+        },
       ]}
     >
       <View className="gap-3">

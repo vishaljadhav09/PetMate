@@ -32,10 +32,10 @@ export function TopBar() {
           <Pressable
             onPress={() => router.navigate('/profile')}
             accessibilityRole="button"
-            accessibilityLabel={t('tabs.profile')}
+            accessibilityLabel={`${t('tabs.profile')}, ${firstName}`}
           >
             <View style={styles.account}>
-              <View style={styles.avatar}>
+              <View style={styles.avatar} aria-hidden>
                 <Text style={styles.initials}>{initials}</Text>
               </View>
               <Text style={styles.accountName}>{firstName}</Text>

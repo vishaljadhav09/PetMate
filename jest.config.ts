@@ -6,12 +6,15 @@ const config: Config = {
     'node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|react-navigation|@react-navigation/.*|native-base|react-native-svg|react-native-mmkv|react-native-reanimated|react-native-gesture-handler|react-native-screens|react-native-safe-area-context|@gorhom/bottom-sheet|react-native-toast-message|@shopify/flash-list|react-native-unistyles)',
   ],
   setupFilesAfterEnv: ['./jest.setup.ts'],
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/e2e/'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
     '^~/(.*)$': '<rootDir>/app/$1',
   },
   collectCoverageFrom: [
     'src/**/*.{ts,tsx}',
+    '!src/test-utils/**',
+    '!src/types/**',
     '!src/**/*.types.ts',
     '!src/**/index.ts',
     '!src/**/*.styles.ts',

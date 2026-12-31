@@ -5,6 +5,7 @@ import { StyleSheet } from 'react-native-unistyles';
 import {
   EmptyState,
   Icon,
+  LoadError,
   Loading,
   QueryRefreshControl,
   ResponsiveList,
@@ -28,7 +29,8 @@ function sortByCreatedAtDesc(requests: MatchRequest[]): MatchRequest[] {
 export default function RequestsTab() {
   const { t } = useTranslation();
   const userId = useAuthStore((s) => s.user?.id);
-  const { data: requests, isLoading } = useMatchRequests();
+  const requestsQuery = useMatchRequests();
+  const { data: requests, isLoading } = requestsQuery;
   const [subtab, setSubtab] = useState<RequestsSubtab>('inbox');
 
   const inbox = useMemo(
@@ -44,6 +46,14 @@ export default function RequestsTab() {
     subtab === 'inbox' ? t('requests.emptyInboxTitle') : t('requests.emptySentTitle');
   const emptyMessage =
     subtab === 'inbox' ? t('requests.emptyInboxMessage') : t('requests.emptySentMessage');
+
+  let emptyComponent = <EmptyState title={emptyTitle} message={emptyMessage} />;
+  if (isLoading) emptyComponent = <Loading />;
+  else if (requestsQuery.isError && !requests) {
+    emptyComponent = (
+      <LoadError error={requestsQuery.error} onRetry={() => requestsQuery.refetch()} />
+    );
+  }
 
   return (
     <ScreenContainer contentWidth="wide" edges={[]}>
@@ -76,9 +86,7 @@ export default function RequestsTab() {
         refreshControl={<QueryRefreshControl />}
         headerComponent={<View style={styles.listTop} />}
         renderItem={(request) => <RequestCard request={request} direction={subtab} />}
-        emptyComponent={
-          isLoading ? <Loading /> : <EmptyState title={emptyTitle} message={emptyMessage} />
-        }
+        emptyComponent={emptyComponent}
       />
     </ScreenContainer>
   );

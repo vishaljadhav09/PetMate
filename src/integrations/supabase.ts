@@ -6,6 +6,9 @@ import type { Database } from '@/types/database';
 
 let supabase: SupabaseClient<Database>;
 
+/** Forgets the saved session without contacting the server, for signing out while offline. */
+let clearStoredSession: () => void = () => undefined;
+
 function isValidUrl(url: string): boolean {
   try {
     const parsed = new URL(url);
@@ -26,6 +29,8 @@ if (env.supabaseUrl && env.supabaseAnonKey && isValidUrl(env.supabaseUrl)) {
     },
   };
 
+  clearStoredSession = () => supabaseStorage.clearAll();
+
   supabase = createClient<Database>(env.supabaseUrl, env.supabaseAnonKey, {
     auth: {
       storage: supabaseStorageAdapter,
@@ -45,4 +50,4 @@ if (env.supabaseUrl && env.supabaseAnonKey && isValidUrl(env.supabaseUrl)) {
   supabase = null as unknown as SupabaseClient<Database>;
 }
 
-export { supabase };
+export { clearStoredSession, supabase };

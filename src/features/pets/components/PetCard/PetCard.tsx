@@ -39,7 +39,9 @@ export function PetCard({ pet, onPress }: PetCardProps) {
   const facts = [
     pet.vaccinationUpToDate ? t('pets.vaccinatedShort') : t('pets.vaccinationUnclear'),
     studTermsLabel,
-    (pet.pedigreeCertified && pet.registrationNumber) || t('pets.unregistered'),
+    pet.pedigreeCertified
+      ? (pet.registrationNumber ?? t('pets.registered'))
+      : t('pets.unregistered'),
   ];
 
   return (
@@ -47,7 +49,11 @@ export function PetCard({ pet, onPress }: PetCardProps) {
       variant="surface"
       pressable
       onPress={onPress}
-      accessibilityLabel={pet.name}
+      // Screen readers get the parts of the card: as one big button it would hide the heart and
+      // everything but the name. "View profile" does the same as pressing the card.
+      accessible={false}
+      focusable={false}
+      accessibilityRole={undefined}
       style={styles.card}
     >
       <View style={styles.row}>
@@ -75,15 +81,23 @@ export function PetCard({ pet, onPress }: PetCardProps) {
             </View>
             <View style={styles.trailing}>
               {pet.distanceKm !== undefined && (
-                <Text style={styles.distance}>{`${pet.distanceKm.toFixed(1)} km`}</Text>
+                <Text style={styles.distance}>
+                  {t('pets.distanceShort', { distance: pet.distanceKm.toFixed(1) })}
+                </Text>
               )}
               <PressableSurface
                 onPress={() => {
-                  toggleFavorite.mutate({ petId: pet.id, isFavorite });
-                  Toast.show({
-                    type: 'success',
-                    text1: t(isFavorite ? 'favorites.removedToast' : 'favorites.addedToast'),
-                  });
+                  // A promise, not `onSuccess`: this card leaves the Favorites list before saving ends.
+                  toggleFavorite
+                    .mutateAsync({ petId: pet.id, isFavorite })
+                    .then(() =>
+                      Toast.show({
+                        type: 'success',
+                        text1: t(isFavorite ? 'favorites.removedToast' : 'favorites.addedToast'),
+                      })
+                    )
+                    // The query provider already shows the error.
+                    .catch(() => undefined);
                 }}
                 style={styles.heart}
                 accessibilityRole="button"
@@ -120,6 +134,7 @@ export function PetCard({ pet, onPress }: PetCardProps) {
             </View>
             <Button
               title={t('discover.viewProfile')}
+              accessibilityLabel={`${t('discover.viewProfile')}, ${pet.name}`}
               size="sm"
               style={styles.action}
               onPress={onPress}

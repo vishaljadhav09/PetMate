@@ -23,7 +23,7 @@ export interface Pet {
   dateOfBirth: string;
   vaccinationUpToDate: boolean;
   pedigreeCertified: boolean;
-  /** Only meaningful when `pedigreeCertified` is true. */
+  /** Only meaningful when `pedigreeCertified` is true. Missing if the owner keeps it private. */
   registrationNumber?: string;
   description: string;
   weightKg?: number;
@@ -35,7 +35,7 @@ export interface Pet {
   /** ISO date of the last vet checkup. */
   lastVetCheckup?: string;
   hipScore?: string;
-  /** Path of the private health/pedigree document in the `pet-certificates` bucket. */
+  /** Path of the private health/pedigree document in the `pet-certificates` bucket, if you may see it. */
   certificatePath?: string;
   /** Owner lets other signed-in users view the certificate. */
   certificateShared: boolean;

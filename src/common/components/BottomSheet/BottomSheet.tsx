@@ -137,7 +137,11 @@ export function SheetFrame({
       <Pressable
         style={RNStyleSheet.absoluteFill}
         onPress={onDismiss}
-        accessibilityLabel={t('common.close')}
+        // Pickers have no close button, so there the backdrop is the way out.
+        accessible={picker}
+        focusable={picker}
+        accessibilityRole={picker ? 'button' : undefined}
+        accessibilityLabel={picker ? t('common.close') : undefined}
       />
       <KeyboardAvoidingView behavior="padding" style={styles.avoider} pointerEvents="box-none">
         <EnterView from="slide" duration={ENTER_DURATION_MS} style={wrapper.sheet}>

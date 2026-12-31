@@ -63,7 +63,7 @@ export function MatchingForPicker({ pets, selectedId, onSelect }: MatchingForPic
                 setOpen(false);
               }}
               accessibilityRole="radio"
-              accessibilityState={{ selected: isSelected }}
+              accessibilityState={{ selected: isSelected, checked: isSelected }}
               style={[styles.option, isSelected && styles.optionSelected]}
             >
               <PetAvatar

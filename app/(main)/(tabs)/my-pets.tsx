@@ -6,6 +6,7 @@ import {
   Button,
   EmptyState,
   Icon,
+  LoadError,
   Loading,
   QueryRefreshControl,
   ResponsiveList,
@@ -19,13 +20,21 @@ import { hs, vs } from '@/theme/metrics';
 export default function MyPetsTab() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { data: pets, isLoading } = useMyPets();
-  const list = pets ?? [];
+  const petsQuery = useMyPets();
+  const list = petsQuery.data ?? [];
   const subtitle = t('myPets.subtitleCounts', {
     total: list.length,
     available: list.filter((pet) => pet.availableForMatching).length,
     verified: list.filter((pet) => pet.verified).length,
   });
+
+  let emptyComponent = (
+    <EmptyState title={t('myPets.emptyTitle')} message={t('myPets.emptyMessage')} />
+  );
+  if (petsQuery.isLoading) emptyComponent = <Loading />;
+  else if (petsQuery.isError) {
+    emptyComponent = <LoadError error={petsQuery.error} onRetry={() => petsQuery.refetch()} />;
+  }
 
   return (
     <ScreenContainer contentWidth="wide" edges={[]}>
@@ -56,13 +65,7 @@ export default function MyPetsTab() {
             onViewMatches={() => router.navigate('/')}
           />
         )}
-        emptyComponent={
-          isLoading ? (
-            <Loading />
-          ) : (
-            <EmptyState title={t('myPets.emptyTitle')} message={t('myPets.emptyMessage')} />
-          )
-        }
+        emptyComponent={emptyComponent}
       />
     </ScreenContainer>
   );

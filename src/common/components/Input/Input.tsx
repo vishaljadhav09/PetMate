@@ -48,7 +48,7 @@ export function Input({
     <Pressable
       onPress={() => setPasswordVisible((prev) => !prev)}
       accessibilityRole="button"
-      accessibilityLabel={passwordVisible ? 'Hide password' : 'Show password'}
+      accessibilityLabel={t(passwordVisible ? 'common.hidePassword' : 'common.showPassword')}
       hitSlop={touchSlop(20)}
     >
       <Icon name={passwordVisible ? 'eye-off-outline' : 'eye-outline'} variant="muted" size={20} />
@@ -71,6 +71,7 @@ export function Input({
           secureTextEntry={shouldObscure}
           accessibilityLabel={required && label ? t('common.requiredLabel', { label }) : label}
           accessibilityState={{ disabled }}
+          accessibilityHint={error ?? helperText}
           onFocus={(e) => {
             setFocused(true);
             rest.onFocus?.(e);
@@ -85,7 +86,7 @@ export function Input({
         {passwordToggle ?? rightIcon}
       </View>
       {error && (
-        <Text variant="caption" style={styles.errorText}>
+        <Text variant="caption" style={styles.errorText} accessibilityRole="alert">
           {error}
         </Text>
       )}

@@ -9,6 +9,10 @@ export interface DialogAction {
   onPress: () => void;
   /** Button visual variant. Defaults to `'outline'` when rendered. */
   variant?: ButtonVariant;
+  /** Shows a spinner and ignores presses while the action runs. */
+  loading?: boolean;
+  /** Ignores presses, e.g. "Cancel" while another action runs. */
+  disabled?: boolean;
 }
 
 /** Props for the {@link Dialog} component. */

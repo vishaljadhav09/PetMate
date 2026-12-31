@@ -14,7 +14,7 @@
       "bundleIdentifier": "com.petmate.app",
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
-        "CFBundleLocalizations": ["en", "ar"],
+        "CFBundleLocalizations": ["en", "mr", "ar"],
         "ITSAppUsesNonExemptEncryption": false
       },
       "buildNumber": "1"
@@ -45,8 +45,8 @@
         "expo-localization",
         {
           "supportedLocales": {
-            "ios": ["en", "ar"],
-            "android": ["en", "ar"]
+            "ios": ["en", "mr", "ar"],
+            "android": ["en", "mr", "ar"]
           }
         }
       ],

@@ -1,11 +1,13 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Toast from 'react-native-toast-message';
 import { StyleSheet } from 'react-native-unistyles';
 import {
   Dialog,
+  EmptyState,
   Icon,
+  LoadError,
   Loading,
   PressableSurface,
   SHEET_HEADER_SLOP,
@@ -13,20 +15,22 @@ import {
 } from '@/common/components';
 import { PetForm } from '@/features/pets/components/PetForm';
 import { useDeletePet, usePet, usePetAddress } from '@/features/pets/hooks/usePets';
+import { useGoBack } from '@/hooks/useGoBack';
 import { hs } from '@/theme/metrics';
-import { friendlyError } from '@/utils/friendlyError';
+import { friendlyError, isNotFoundError } from '@/utils/friendlyError';
 
 export default function EditPetScreen() {
   const { t } = useTranslation();
-  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: pet, isLoading } = usePet(id);
-  const { data: address, isLoading: isAddressLoading } = usePetAddress(id);
+  const petQuery = usePet(id);
+  const addressQuery = usePetAddress(id);
+  const pet = petQuery.data;
+  const address = addressQuery.data;
 
   const deletePet = useDeletePet();
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
-  const dismiss = () => router.back();
+  const dismiss = useGoBack();
 
   const remove = async () => {
     setIsConfirmOpen(false);
@@ -40,10 +44,27 @@ export default function EditPetScreen() {
     }
   };
 
-  if (isLoading || isAddressLoading || !pet) {
+  // `null` is a loaded, empty address. Without one loaded the form would look blank and overwrite it.
+  if (!pet || address === undefined) {
+    const error = petQuery.error ?? addressQuery.error;
+    let placeholder = <Loading />;
+    if (isNotFoundError(petQuery.error)) {
+      placeholder = (
+        <EmptyState
+          title={t('petDetail.unavailableTitle')}
+          message={t('petDetail.unavailableMessage')}
+        />
+      );
+    } else if (error) {
+      const retry = () => {
+        if (petQuery.isError) petQuery.refetch();
+        if (addressQuery.isError) addressQuery.refetch();
+      };
+      placeholder = <LoadError error={error} onRetry={retry} />;
+    }
     return (
       <SheetFrame onDismiss={dismiss} title={t('petForm.editTitle', { name: pet?.name ?? '' })}>
-        <Loading />
+        {placeholder}
       </SheetFrame>
     );
   }
@@ -80,7 +101,7 @@ export default function EditPetScreen() {
         ownerAttestsBreedingReady: pet.ownerAttestsBreedingReady,
         availableForMatching: pet.availableForMatching,
       }}
-      onSuccess={() => router.back()}
+      onSuccess={dismiss}
     >
       {(body, footer) => (
         <>

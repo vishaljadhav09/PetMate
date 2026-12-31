@@ -28,7 +28,9 @@ export function Icon({
     <Glyph
       name={name}
       size={size}
-      accessibilityRole="image"
+      // Without a label the icon only decorates the text next to it, so screen readers skip it.
+      aria-hidden={!accessibilityLabel}
+      accessibilityRole={accessibilityLabel ? 'image' : undefined}
       accessibilityLabel={accessibilityLabel}
       uniProps={(theme) => ({
         color: destructive ? theme.colors.state.error : (color ?? theme.colors.icon[variant]),

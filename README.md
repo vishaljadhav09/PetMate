@@ -141,8 +141,8 @@ This builds, installs the dev client on your emulator/device, and starts Metro.
 The database schema, RLS policies, and edge functions live in [`supabase/`](supabase):
 
 1. Create a Supabase project and copy its URL and anon key into `.env`.
-2. Apply the SQL files in `supabase/migrations/` in order (`0001` → `0009`), or run `supabase link` then `supabase db push` with the [Supabase CLI](https://supabase.com/docs/guides/cli).
-3. Deploy edge functions if you need them: `supabase functions deploy cloudinary-sign delete-account send-push`.
+2. Apply the SQL files in `supabase/migrations/` in order (`0001` → `0012`), or run `supabase link` then `supabase db push` with the [Supabase CLI](https://supabase.com/docs/guides/cli).
+3. Deploy edge functions if you need them: `supabase functions deploy cloudinary-sign delete-photos delete-account send-push`.
 
 ### 5. Verify your setup
 

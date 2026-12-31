@@ -23,7 +23,7 @@ export function TabBar({ state, descriptors, navigation, badges }: TabBarProps) 
     <View
       style={[styles.container, { paddingBottom: Math.max(insets.bottom, MIN_BOTTOM_PADDING) }]}
     >
-      <View style={styles.row}>
+      <View style={styles.row} accessibilityRole="tablist">
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
           const isFocused = state.index === index;

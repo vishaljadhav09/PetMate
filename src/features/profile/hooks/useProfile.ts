@@ -33,6 +33,7 @@ export function useSetMatchAlerts() {
   const userId = useAuthStore((s) => s.user?.id);
   const key = PROFILE_KEYS.me(userId ?? '');
   return useMutation({
+    meta: { toastError: true },
     mutationFn: (enabled: boolean) => setMatchAlerts(userId as string, enabled),
     onMutate: async (enabled) => {
       await queryClient.cancelQueries({ queryKey: key });

@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import {
   EmptyState,
+  LoadError,
   Loading,
   Notice,
   QueryRefreshControl,
@@ -19,11 +20,9 @@ import { FilterSheet } from '@/features/pets/components/FilterSheet';
 import { MatchingForPicker } from '@/features/pets/components/MatchingForPicker';
 import { PetCard } from '@/features/pets/components/PetCard';
 import { QuickFilterBar } from '@/features/pets/components/QuickFilterBar';
-import { useFavoritePetIds } from '@/features/pets/hooks/useFavorites';
-import { useMyPets, useNearbyPets, useOwnerRatings } from '@/features/pets/hooks/usePets';
+import { useMyPets, useNearbyPets } from '@/features/pets/hooks/usePets';
 import { isBreedingEligible } from '@/features/pets/utils/breedingEligibility';
 import {
-  applyDiscoverFilters,
   countActiveFilters,
   DEFAULT_DISCOVER_FILTERS,
 } from '@/features/pets/utils/discoverFilters';
@@ -32,6 +31,7 @@ import { useMyProfile } from '@/features/profile/hooks/useProfile';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useScreenDimensions } from '@/hooks/useScreenDimensions';
 import { hs, rf, vs } from '@/theme/metrics';
+import { friendlyError } from '@/utils/friendlyError';
 
 type QuickToggleKey = 'verifiedOnly' | 'vaccinatedOnly' | 'sameBreedOnly';
 
@@ -45,7 +45,8 @@ export default function DiscoverTab() {
   const router = useRouter();
   const { height: windowHeight } = useScreenDimensions();
   const isCompact = windowHeight < COMPACT_HEIGHT;
-  const { data: myPets, isLoading: isMyPetsLoading } = useMyPets();
+  const myPetsQuery = useMyPets();
+  const myPets = myPetsQuery.data;
   const { data: myProfile } = useMyProfile();
   const [matchingForPetId, setMatchingForPetId] = useState<string | undefined>(undefined);
   const [breedQuery, setBreedQuery] = useState('');
@@ -55,7 +56,6 @@ export default function DiscoverTab() {
   const [savedOnly, setSavedOnly] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [mapSelectedId, setMapSelectedId] = useState<string | undefined>(undefined);
-  const { data: savedIds } = useFavoritePetIds();
   const debouncedBreed = useDebouncedValue(breedQuery);
   const debouncedDraft = useDebouncedValue(draftFilters, FILTER_PREVIEW_DELAY_MS);
 
@@ -78,11 +78,10 @@ export default function DiscoverTab() {
       ? {
           lat: origin.lat,
           lng: origin.lng,
-          radiusKm: searchFilters.radiusKm,
+          filters: searchFilters,
           myPetId: matchingForPet.id,
           breed: debouncedBreed,
-          verifiedOnly: searchFilters.verifiedOnly,
-          vaccinatedOnly: searchFilters.vaccinatedOnly,
+          savedOnly,
         }
       : undefined;
 
@@ -90,29 +89,13 @@ export default function DiscoverTab() {
   // While the filter sheet is open, run the draft filters too so its button can show the count.
   const draftNearby = useNearbyPets(isFilterSheetOpen ? searchArgs(debouncedDraft) : undefined);
 
-  const nearbyPets = useMemo(() => nearby.data?.pages.flat() ?? [], [nearby.data]);
-  const ownerRatings = useOwnerRatings(
-    filters.sortBy === 'rating' ? nearbyPets.map((pet) => pet.ownerId) : []
-  );
-  const matchingBreed = matchingForPet?.breed ?? '';
   const results = useMemo(
-    () =>
-      applyDiscoverFilters(nearbyPets, filters, {
-        myBreed: matchingBreed,
-        ownerRatings,
-        savedIds: savedOnly ? (savedIds ?? []) : undefined,
-      }),
-    [nearbyPets, filters, matchingBreed, ownerRatings, savedOnly, savedIds]
+    () => nearby.data?.pages.flatMap((page) => page.pets) ?? [],
+    [nearby.data]
   );
-
-  const draftResultCount = useMemo(() => {
-    if (!draftNearby.data || draftFilters !== debouncedDraft) return undefined;
-    return applyDiscoverFilters(draftNearby.data.pages.flat(), debouncedDraft, {
-      myBreed: matchingBreed,
-      ownerRatings: {},
-      savedIds: savedOnly ? (savedIds ?? []) : undefined,
-    }).length;
-  }, [draftNearby.data, draftFilters, debouncedDraft, matchingBreed, savedOnly, savedIds]);
+  const resultCount = nearby.data?.pages.at(-1)?.total ?? 0;
+  const draftResultCount =
+    draftFilters === debouncedDraft ? draftNearby.data?.pages[0].total : undefined;
 
   const activeFilterCount = countActiveFilters(filters);
   const mapSelectedPet = results.find((pet) => pet.id === mapSelectedId) ?? results[0];
@@ -125,7 +108,16 @@ export default function DiscoverTab() {
     : t('discover.subtitle');
   const header = <ScreenHeader title={t('discover.title')} subtitle={subtitle} divider={false} />;
 
-  if (isMyPetsLoading) {
+  if (!myPets && myPetsQuery.isError) {
+    return (
+      <ScreenContainer contentWidth="wide" edges={[]}>
+        {header}
+        <LoadError error={myPetsQuery.error} onRetry={() => myPetsQuery.refetch()} />
+      </ScreenContainer>
+    );
+  }
+
+  if (myPetsQuery.isLoading) {
     return (
       <ScreenContainer contentWidth="wide" edges={[]}>
         {header}
@@ -148,11 +140,11 @@ export default function DiscoverTab() {
     );
   }
 
-  const isLoading = nearby.isLoading;
+  const { isLoading } = nearby;
 
   function openPet(petId: string) {
     // The profile query has no distance: only the nearby search knows where the user is.
-    const distanceKm = nearbyPets.find((pet) => pet.id === petId)?.distanceKm;
+    const distanceKm = results.find((pet) => pet.id === petId)?.distanceKm;
     router.push({
       pathname: '/pet/[id]',
       params: { id: petId, senderPetId: matchingForPet?.id, distanceKm },
@@ -191,15 +183,15 @@ export default function DiscoverTab() {
         />
       </View>
 
-      {nearby.isError && (
+      {nearby.isError && results.length > 0 && (
         <View style={styles.errorNotice}>
-          <Notice tone="error" message={t('errors.generic')} />
+          <Notice tone="error" message={friendlyError(nearby.error, t)} />
         </View>
       )}
 
       <View style={styles.countRow}>
-        {!isLoading && (
-          <Text style={styles.count}>{t('discover.resultCount', { count: results.length })}</Text>
+        {!isLoading && !(nearby.isError && results.length === 0) && (
+          <Text style={styles.count}>{t('discover.resultCount', { count: resultCount })}</Text>
         )}
         <Text style={styles.privacy}>{t('discover.privacyZone')}</Text>
       </View>
@@ -240,7 +232,9 @@ export default function DiscoverTab() {
     />
   );
   if (isLoading) emptyComponent = <Loading />;
-  else if (showMapInstead) emptyComponent = <View />;
+  else if (nearby.isError) {
+    emptyComponent = <LoadError error={nearby.error} onRetry={() => nearby.refetch()} />;
+  } else if (showMapInstead) emptyComponent = <View />;
 
   return (
     <ScreenContainer contentWidth="wide" edges={[]}>

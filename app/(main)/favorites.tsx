@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import {
   EmptyState,
+  LoadError,
   Loading,
   QueryRefreshControl,
   ResponsiveList,
@@ -11,24 +12,39 @@ import {
 import { PetCard } from '@/features/pets/components/PetCard';
 import { useFavoritePetIds } from '@/features/pets/hooks/useFavorites';
 import { usePets } from '@/features/pets/hooks/usePets';
+import { useGoBack } from '@/hooks/useGoBack';
 
 export default function FavoritesScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { data: favoriteIds, isLoading: isIdsLoading } = useFavoritePetIds();
+  const goBack = useGoBack();
+  const idsQuery = useFavoritePetIds();
+  const { data: favoriteIds, isLoading: isIdsLoading } = idsQuery;
   const hasFavorites = !!favoriteIds && favoriteIds.length > 0;
-  const { data: pets, isLoading: isPetsLoading } = usePets(
-    hasFavorites ? { ids: favoriteIds } : undefined
-  );
+  const petsQuery = usePets({ ids: favoriteIds }, hasFavorites);
+  const { data: pets, isLoading: isPetsLoading } = petsQuery;
 
   const isLoading = isIdsLoading || (hasFavorites && isPetsLoading);
+
+  const failed = [idsQuery, petsQuery].find((query) => query.isError && !query.data);
+
+  let emptyComponent = (
+    <EmptyState
+      glyph="🤍"
+      title={t('favorites.emptyTitle')}
+      message={t('favorites.emptyMessage')}
+    />
+  );
+  if (failed) {
+    emptyComponent = <LoadError error={failed.error} onRetry={() => failed.refetch()} />;
+  }
 
   return (
     <ScreenContainer contentWidth="wide" edges={['top', 'bottom']}>
       <ScreenHeader
         title={t('favorites.title')}
         subtitle={t('favorites.subtitle')}
-        onBack={() => router.back()}
+        onBack={goBack}
       />
 
       {isLoading ? (
@@ -45,13 +61,7 @@ export default function FavoritesScreen() {
           )}
           withTabBar={false}
           refreshControl={<QueryRefreshControl />}
-          emptyComponent={
-            <EmptyState
-              glyph="🤍"
-              title={t('favorites.emptyTitle')}
-              message={t('favorites.emptyMessage')}
-            />
-          }
+          emptyComponent={emptyComponent}
         />
       )}
     </ScreenContainer>

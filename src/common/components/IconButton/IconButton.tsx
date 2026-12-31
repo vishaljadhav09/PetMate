@@ -70,7 +70,7 @@ export function IconButton({
             <UniIonicons
               name={icon}
               size={iconSize}
-              accessibilityRole="image"
+              aria-hidden
               uniProps={(theme) => ({ color: resolveColor(theme) })}
             />
           )}

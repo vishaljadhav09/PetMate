@@ -1,7 +1,7 @@
 import { GoogleSignin, isSuccessResponse } from '@react-native-google-signin/google-signin';
 import { env } from '@/config/env';
 import { clearPushToken } from '@/features/notifications/services/pushService';
-import { supabase } from '@/integrations/supabase';
+import { clearStoredSession, supabase } from '@/integrations/supabase';
 import { useAuthStore } from '@/providers/auth/authStore';
 
 let isGoogleConfigured = false;
@@ -39,12 +39,20 @@ export async function signInWithGoogle(): Promise<boolean> {
   return true;
 }
 
+/**
+ * Signs out on this device, always. Supabase keeps the session when the server can't be reached,
+ * so in that case the saved session is removed here instead.
+ */
 export async function signOut(): Promise<void> {
   const userId = useAuthStore.getState().user?.id;
   if (userId) await clearPushToken(userId).catch(() => undefined);
   configureGoogle();
   await GoogleSignin.signOut().catch(() => undefined);
-  if (supabase) await supabase.auth.signOut();
+  if (supabase) {
+    const { error } = await supabase.auth.signOut().catch((thrown: unknown) => ({ error: thrown }));
+    if (error) clearStoredSession();
+  }
+  useAuthStore.getState().clearSession();
 }
 
 export async function deleteMyAccount(): Promise<void> {

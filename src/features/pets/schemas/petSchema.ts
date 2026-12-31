@@ -2,6 +2,10 @@ import { z } from 'zod/v4';
 import { PINCODE_PATTERN } from '@/utils/address';
 import { todayIso } from '@/utils/dateInput';
 
+/** Limits of the `stud_fee` and `date_of_birth` columns. */
+const STUD_FEE_MAX = 1_000_000;
+const EARLIEST_BIRTH_DATE = '1990-01-01';
+
 /**
  * `studFeeAmount` stays a plain optional string (what an `Input` actually
  * produces) rather than `z.coerce.number()` — coercing an empty string with
@@ -17,7 +21,8 @@ export const petSchema = z
     gender: z.enum(['male', 'female']),
     dateOfBirth: z.iso
       .date('validation.dateInvalid')
-      .refine((value) => value <= todayIso(), { message: 'validation.dobFuture' }),
+      .refine((value) => value <= todayIso(), { message: 'validation.dobFuture' })
+      .refine((value) => value > EARLIEST_BIRTH_DATE, { message: 'validation.dobTooEarly' }),
     vaccinationUpToDate: z.boolean(),
     pedigreeCertified: z.boolean(),
     registrationNumber: z
@@ -57,15 +62,19 @@ export const petSchema = z
   })
   .superRefine((data, ctx) => {
     if (data.studTermsType === 'fixedFee') {
-      const amount = Number(data.studFeeAmount);
-      if (!data.studFeeAmount || Number.isNaN(amount)) {
+      const text = data.studFeeAmount?.trim() ?? '';
+      if (!text || Number.isNaN(Number(text))) {
         ctx.addIssue({
           code: 'custom',
           path: ['studFeeAmount'],
           message: 'validation.studFeeRequired',
         });
-      } else if (amount < 0) {
-        ctx.addIssue({ code: 'custom', path: ['studFeeAmount'], message: 'validation.studFeeMin' });
+      } else if (!/^\d+$/.test(text) || Number(text) > STUD_FEE_MAX) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['studFeeAmount'],
+          message: 'validation.studFeeRange',
+        });
       }
     }
     if (data.availableForMatching && !data.ownerAttestsBreedingReady) {

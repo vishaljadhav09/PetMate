@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { Button, FormField, Input, Text, TextArea } from '@/common/components';
 import { useCurrentLocation } from '@/hooks/useCurrentLocation';
+import { friendlyError } from '@/utils/friendlyError';
 import { useUpdateProfile } from '../../hooks/useProfile';
 import { onboardingProfileSchema, profileSchema } from '../../schemas/profileSchema';
 import type { ProfileFormData } from '../../schemas/profileSchema';
@@ -33,7 +34,7 @@ export function ProfileForm({
   const { t } = useTranslation();
   const updateProfile = useUpdateProfile();
   const location = useCurrentLocation();
-  const { control, handleSubmit } = useForm<ProfileFormData>({
+  const { control, handleSubmit, formState } = useForm<ProfileFormData>({
     resolver: zodResolver(requireCity ? onboardingProfileSchema : profileSchema),
     defaultValues: {
       name: profile.name,
@@ -64,8 +65,8 @@ export function ProfileForm({
       await updateProfile.mutateAsync(data);
       Toast.show({ type: 'success', text1: t('profile.saveSuccess') });
       onSaved?.();
-    } catch {
-      Toast.show({ type: 'error', text1: t('errors.generic') });
+    } catch (error) {
+      Toast.show({ type: 'error', text1: friendlyError(error, t) });
     }
   });
 
@@ -136,7 +137,7 @@ export function ProfileForm({
       title={submitLabel ?? t('profile.saveAction')}
       size="lg"
       onPress={onSubmit}
-      loading={updateProfile.isPending || location.status === 'loading'}
+      loading={formState.isSubmitting}
       fullWidth
     />
   );

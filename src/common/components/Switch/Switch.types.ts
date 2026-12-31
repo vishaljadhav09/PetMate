@@ -12,6 +12,8 @@ export interface SwitchProps {
   size?: ComponentSize;
   /** Optional text label displayed beside the switch. */
   label?: string;
+  /** Name for screen readers when the visible label sits outside the switch. */
+  accessibilityLabel?: string;
   /** Optional smaller line of explanation under the label. */
   description?: string;
   /** Smaller label, for dense form groups. */

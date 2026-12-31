@@ -41,7 +41,7 @@ Use a **new** webhook secret. Never reuse the dev one.
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 npx supabase secrets set WEBHOOK_SECRET=<new value>
 npx supabase secrets set CLOUDINARY_CLOUD_NAME=... CLOUDINARY_API_KEY=... CLOUDINARY_API_SECRET=...
-npx supabase functions deploy send-push cloudinary-sign delete-account
+npx supabase functions deploy send-push cloudinary-sign delete-photos delete-account
 ```
 
 ## 4. Database webhook (You)

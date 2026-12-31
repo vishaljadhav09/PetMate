@@ -23,6 +23,7 @@ import { ErrorBoundary } from '@/common/components/ErrorBoundary';
 import { toastConfig } from '@/common/components/ToastPill';
 import { usePushNotifications } from '@/features/notifications/hooks/usePushNotifications';
 import { useStartupPermissions } from '@/features/permissions/hooks/useStartupPermissions';
+import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { useProtectedRoute } from '@/hooks/useProtectedRoute';
 import i18n from '@/i18n/config';
 import { QueryProvider } from '@/providers';
@@ -68,6 +69,7 @@ function AppContent() {
   useAuthInit();
   usePushNotifications();
   useStartupPermissions();
+  useNetworkStatus();
 
   return (
     <View style={styles.appContainer}>

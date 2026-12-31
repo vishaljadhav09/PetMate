@@ -9,6 +9,9 @@
     "web": "expo start --web",
     "test": "jest --passWithNoTests",
     "test:watch": "jest --watch",
+    "test:e2e:build": "node scripts/build-e2e.js",
+    "test:e2e": "playwright test --project=functional",
+    "test:a11y": "playwright test --project=accessibility",
     "test:coverage": "jest --coverage --passWithNoTests",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -84,9 +87,12 @@
     "zustand": "^5.0.11"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@commitlint/cli": "^20.4.2",
     "@commitlint/config-conventional": "^20.4.2",
     "@expo/ngrok": "^4.1.3",
+    "@playwright/test": "^1.66.1",
+    "@testing-library/react-native": "^13.3.3",
     "@types/jest": "^29.5.14",
     "@types/react": "~19.2.2",
     "@typescript-eslint/eslint-plugin": "^8.56.1",

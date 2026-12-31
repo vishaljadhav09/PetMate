@@ -34,7 +34,7 @@ export function Avatar({
         source={source}
         style={styles.container}
         contentFit="cover"
-        accessibilityRole="image"
+        accessibilityRole={accessibilityLabel ? 'image' : undefined}
         accessibilityLabel={accessibilityLabel}
       />
     );
@@ -44,7 +44,7 @@ export function Avatar({
     return (
       <View
         style={containerStyle}
-        accessibilityRole="image"
+        accessibilityRole={accessibilityLabel ? 'image' : undefined}
         accessibilityLabel={accessibilityLabel}
       >
         <Text style={[styles.initials, { fontSize }]}>{initials.slice(0, 2).toUpperCase()}</Text>
@@ -56,7 +56,7 @@ export function Avatar({
     return (
       <View
         style={containerStyle}
-        accessibilityRole="image"
+        accessibilityRole={accessibilityLabel ? 'image' : undefined}
         accessibilityLabel={accessibilityLabel}
       >
         {icon}
@@ -67,8 +67,8 @@ export function Avatar({
   return (
     <View
       style={containerStyle}
-      accessibilityRole="image"
-      accessibilityLabel={accessibilityLabel ?? 'User avatar'}
+      accessibilityRole={accessibilityLabel ? 'image' : undefined}
+      accessibilityLabel={accessibilityLabel}
     >
       <Icon name="person" variant="inverse" size={dimension * 0.5} />
     </View>

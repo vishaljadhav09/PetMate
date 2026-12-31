@@ -13,14 +13,15 @@ import type { MatchRequest, MatchRequestStatus } from '../types';
 
 export const MATCH_REQUESTS_KEYS = {
   all: ['matchRequests'] as const,
-  list: () => [...MATCH_REQUESTS_KEYS.all, 'list'] as const,
-  contact: (id: string) => [...MATCH_REQUESTS_KEYS.all, 'contact', id] as const,
+  list: (userId: string | undefined) => [...MATCH_REQUESTS_KEYS.all, 'list', userId] as const,
+  contact: (userId: string | undefined, id: string) =>
+    [...MATCH_REQUESTS_KEYS.all, 'contact', userId, id] as const,
 };
 
 export function useMatchRequests() {
   const userId = useAuthStore((s) => s.user?.id);
   return useQuery({
-    queryKey: MATCH_REQUESTS_KEYS.list(),
+    queryKey: MATCH_REQUESTS_KEYS.list(userId),
     queryFn: fetchMatchRequests,
     enabled: !!userId,
   });
@@ -35,10 +36,11 @@ export function useNewInboxCount() {
 
 /** Only call for accepted or completed requests: the server refuses earlier. */
 export function useMatchContact(requestId: string, enabled: boolean) {
+  const userId = useAuthStore((s) => s.user?.id);
   return useQuery({
-    queryKey: MATCH_REQUESTS_KEYS.contact(requestId),
+    queryKey: MATCH_REQUESTS_KEYS.contact(userId, requestId),
     queryFn: () => fetchMatchContact(requestId),
-    enabled,
+    enabled: enabled && !!userId,
   });
 }
 
@@ -64,6 +66,7 @@ export function useCreateMatchRequest() {
 
 export function useRespondToMatchRequest() {
   const queryClient = useQueryClient();
+  const listKey = MATCH_REQUESTS_KEYS.list(useAuthStore((s) => s.user?.id));
   return useMutation({
     mutationFn: ({
       id,
@@ -73,16 +76,16 @@ export function useRespondToMatchRequest() {
       status: Extract<MatchRequestStatus, 'accepted' | 'declined'>;
     }) => respondToMatchRequest(id, status),
     onMutate: async ({ id, status }) => {
-      await queryClient.cancelQueries({ queryKey: MATCH_REQUESTS_KEYS.list() });
-      const previous = queryClient.getQueryData<MatchRequest[]>(MATCH_REQUESTS_KEYS.list());
-      queryClient.setQueryData<MatchRequest[]>(MATCH_REQUESTS_KEYS.list(), (old) =>
+      await queryClient.cancelQueries({ queryKey: listKey });
+      const previous = queryClient.getQueryData<MatchRequest[]>(listKey);
+      queryClient.setQueryData<MatchRequest[]>(listKey, (old) =>
         old?.map((request) => (request.id === id ? { ...request, status } : request))
       );
       return { previous };
     },
     onError: (_error, _variables, context) => {
       if (context?.previous) {
-        queryClient.setQueryData(MATCH_REQUESTS_KEYS.list(), context.previous);
+        queryClient.setQueryData(listKey, context.previous);
       }
     },
     onSettled: () => {

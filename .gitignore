@@ -44,6 +44,8 @@ yarn-error.*
 # testing
 coverage/
 jest-results/
+test-results/
+playwright-report/
 
 # EAS
 .eas/

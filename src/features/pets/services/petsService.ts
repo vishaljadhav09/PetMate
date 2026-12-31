@@ -1,6 +1,15 @@
 import { supabase } from '@/integrations/supabase';
 import type { CreatePetData, Pet, PetAddress, PetFilters, PetOwner, UpdatePetData } from '../types';
-import { mapPetRow, toPetInsert, toPetUpdate } from '../utils/petMapper';
+import type { DiscoverFilters } from '../utils/discoverFilters';
+import { mapPetRow, STUD_TYPE_TO_DB, toPetInsert, toPetUpdate } from '../utils/petMapper';
+import type { PetDocuments } from '../utils/petMapper';
+import { removeCertificate, removePetPhotos } from './photoService';
+
+/** Not `*`: the database refuses the certificate path and registration number (migration 0012). */
+const PET_COLUMNS = `id, owner_id, pet_name, species, breed, gender, date_of_birth, photos,
+  description, pedigree_certified, vaccination_up_to_date, last_vet_checkup, hip_score, litter_ref,
+  owner_attests_breeding_ready, breeding_status, stud_fee_type, stud_fee, lat, lng, city, verified,
+  approved, hidden, created_at, weight_kg, coat_color, certificate_shared` as const;
 
 function requireSupabase() {
   if (!supabase) {
@@ -9,12 +18,20 @@ function requireSupabase() {
   return supabase;
 }
 
+/** The private document fields of the pets that let me see them, by pet id. */
+async function fetchPetDocuments(petIds: string[]): Promise<Map<string, PetDocuments>> {
+  if (petIds.length === 0) return new Map();
+  const { data, error } = await requireSupabase().rpc('pet_documents', { p_pet_ids: petIds });
+  if (error) throw error;
+  return new Map(data.map((row) => [row.pet_id, row]));
+}
+
 export async function fetchPets(filters: PetFilters = {}): Promise<Pet[]> {
   const client = requireSupabase();
 
   let query = client
     .from('pets')
-    .select('*, owner:profiles!pets_owner_id_fkey!inner(verified_owner)');
+    .select(`${PET_COLUMNS}, owner:profiles!pets_owner_id_fkey!inner(verified_owner)` as const);
   if (filters.ids) query = query.in('id', filters.ids);
   if (filters.ownerId) query = query.eq('owner_id', filters.ownerId);
   if (filters.excludeOwnerId) query = query.neq('owner_id', filters.excludeOwnerId);
@@ -25,53 +42,62 @@ export async function fetchPets(filters: PetFilters = {}): Promise<Pet[]> {
 
   const { data, error } = await query.order('created_at', { ascending: false });
   if (error) throw error;
-  return data.map(mapPetRow);
+  const documents = await fetchPetDocuments(data.map((row) => row.id));
+  return data.map((row) => mapPetRow(row, documents.get(row.id)));
 }
 
 export async function fetchPetById(id: string): Promise<Pet> {
   const client = requireSupabase();
-  const { data, error } = await client.from('pets').select('*').eq('id', id).single();
+  const { data, error } = await client.from('pets').select(PET_COLUMNS).eq('id', id).single();
   if (error) throw error;
-  return mapPetRow(data);
+  const documents = await fetchPetDocuments([id]);
+  return mapPetRow(data, documents.get(id));
 }
 
-export async function createPet(data: CreatePetData): Promise<Pet> {
+export async function createPet(data: CreatePetData): Promise<Pick<Pet, 'id'>> {
   const client = requireSupabase();
   const { data: row, error } = await client
     .from('pets')
     .insert(toPetInsert(data))
-    .select()
+    .select('id')
     .single();
   if (error) throw error;
-  return mapPetRow(row);
+  return row;
 }
 
-/** Removes the listing and its private certificate. Requests for the pet cascade in the database. */
+/** Removes the listing, its private certificate and its photos. Requests for the pet cascade in the database. */
 export async function deletePet(id: string): Promise<void> {
   const client = requireSupabase();
+  // The path is private, so ask for it while the pet still exists.
+  const certificatePath = (await fetchPetDocuments([id])).get(id)?.certificate_url;
   const { data: row, error } = await client
     .from('pets')
     .delete()
     .eq('id', id)
-    .select('certificate_url')
+    .select('photos')
     .single();
   if (error) throw error;
   // Best effort: the pet is already gone, so a leftover file must not fail the delete.
-  if (row.certificate_url) {
-    await client.storage.from('pet-certificates').remove([row.certificate_url]);
-  }
+  await Promise.allSettled([
+    certificatePath ? removeCertificate(certificatePath) : undefined,
+    removePetPhotos(row.photos),
+  ]);
 }
 
-export async function updatePet(id: string, data: UpdatePetData): Promise<Pet> {
+/** Returns the stored status too: the database keeps a pet unavailable below breeding age. */
+export async function updatePet(
+  id: string,
+  data: UpdatePetData
+): Promise<Pick<Pet, 'id' | 'breedingStatus'>> {
   const client = requireSupabase();
   const { data: row, error } = await client
     .from('pets')
     .update(toPetUpdate(data))
     .eq('id', id)
-    .select()
+    .select('id, breeding_status')
     .single();
   if (error) throw error;
-  return mapPetRow(row);
+  return { id: row.id, breedingStatus: row.breeding_status };
 }
 
 /** The private address of one of my pets. `null` for pets listed before addresses existed. */
@@ -124,50 +150,62 @@ export const NEARBY_PAGE_SIZE = 30;
 export interface NearbyArgs {
   lat: number;
   lng: number;
-  radiusKm: number;
+  /** All of these run on the server, so they cover every page. */
+  filters: DiscoverFilters;
   /** The pet you are matching for. The server then enforces same species + opposite gender. */
   myPetId?: string;
   breed?: string;
-  verifiedOnly?: boolean;
-  vaccinatedOnly?: boolean;
+  /** Only my favorites. */
+  savedOnly?: boolean;
   page?: number;
 }
 
+export interface NearbyPage {
+  pets: Pet[];
+  /** How many pets match on all pages together. */
+  total: number;
+}
+
 /**
- * Nearby compatible pets, nearest first. The `nearby_pets` function does the filtering and
- * distance maths on the server; a second query fetches the full pet rows for the result ids.
+ * One page of nearby compatible pets. The `nearby_pets` function does the filtering,
+ * sorting and counting on the server; a second query fetches the full pet rows for the result ids.
  */
-export async function fetchNearbyPets(args: NearbyArgs): Promise<Pet[]> {
+export async function fetchNearbyPets(args: NearbyArgs): Promise<NearbyPage> {
   const client = requireSupabase();
+  const { filters } = args;
   const page = args.page ?? 0;
 
   const { data: nearby, error } = await client.rpc('nearby_pets', {
     p_lat: args.lat,
     p_lng: args.lng,
-    p_radius_m: Math.round(args.radiusKm * 1000),
+    p_radius_m: Math.round(filters.radiusKm * 1000),
     p_my_pet_id: args.myPetId,
     p_breed: args.breed?.trim() || undefined,
-    p_verified_only: args.verifiedOnly ?? false,
-    p_vaccinated_only: args.vaccinatedOnly ?? false,
+    p_verified_only: filters.verifiedOnly,
+    p_vaccinated_only: filters.vaccinatedOnly,
+    p_pedigree_only: filters.pedigreeOnly,
+    p_same_breed_only: filters.sameBreedOnly,
+    p_stud_fee_type: filters.studTerms === 'all' ? undefined : STUD_TYPE_TO_DB[filters.studTerms],
+    p_saved_only: args.savedOnly ?? false,
+    p_sort: filters.sortBy,
     p_limit: NEARBY_PAGE_SIZE,
     p_offset: page * NEARBY_PAGE_SIZE,
   });
   if (error) throw error;
-  if (nearby.length === 0) return [];
+  if (nearby.length === 0) return { pets: [], total: 0 };
 
-  const { data: rows, error: petsError } = await client
-    .from('pets')
-    .select('*')
-    .in(
-      'id',
-      nearby.map((row) => row.id)
-    );
+  const ids = nearby.map((row) => row.id);
+  const [{ data: rows, error: petsError }, documents] = await Promise.all([
+    client.from('pets').select(PET_COLUMNS).in('id', ids),
+    fetchPetDocuments(ids),
+  ]);
   if (petsError) throw petsError;
 
-  const byId = new Map(rows.map((row) => [row.id, mapPetRow(row)]));
-  return nearby.flatMap((row) => {
+  const byId = new Map(rows.map((row) => [row.id, mapPetRow(row, documents.get(row.id))]));
+  const pets = nearby.flatMap((row) => {
     const pet = byId.get(row.id);
     if (!pet) return [];
     return [{ ...pet, distanceKm: Number((row.distance_m / 1000).toFixed(1)) }];
   });
+  return { pets, total: nearby[0].total_count };
 }

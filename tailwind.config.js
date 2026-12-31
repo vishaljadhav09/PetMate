@@ -39,7 +39,7 @@ module.exports = {
         state: {
           success: { DEFAULT: '#1F4E3D', dark: '#A8BF95' },
           'success-bg': { DEFAULT: '#E9EDEC', dark: 'rgba(168, 191, 149, 0.18)' },
-          warning: { DEFAULT: '#B45309', dark: '#F1AC45' },
+          warning: { DEFAULT: '#AD5008', dark: '#F1AC45' },
           'warning-bg': { DEFAULT: '#FBEBCF', dark: 'rgba(241, 172, 69, 0.18)' },
           error: { DEFAULT: '#9A3412', dark: '#F0847D' },
           'error-bg': { DEFAULT: '#F4EAE7', dark: 'rgba(233, 96, 90, 0.18)' },

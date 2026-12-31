@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 
 /**
- * i18n Key Parity Check
+ * i18n key check: every locale must have the same keys as en.json, with no empty values and the
+ * same {{placeholders}}.
  *
- * Recursively compares all keys in en.json vs ar.json.
- * Reports missing keys and empty string values.
+ * Plural keys (`count_one`, `count_other`, ...) are compared as one key, because each language
+ * needs its own set of forms: English has two, Arabic has six.
  *
  * Usage: npm run i18n:check
  */
@@ -13,119 +14,77 @@ const fs = require('fs');
 const path = require('path');
 
 const LOCALES_DIR = path.resolve(__dirname, '..', 'src', 'i18n', 'locales');
-const EN_PATH = path.join(LOCALES_DIR, 'en.json');
-const AR_PATH = path.join(LOCALES_DIR, 'ar.json');
+const BASE = 'en';
+const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
 
-const COLORS = {
-  reset: '\x1b[0m',
-  red: '\x1b[31m',
-  green: '\x1b[32m',
-  yellow: '\x1b[33m',
-  cyan: '\x1b[36m',
-  dim: '\x1b[2m',
-  bold: '\x1b[1m',
-};
+function flatten(node, prefix = '') {
+  return Object.entries(node).flatMap(([key, value]) => {
+    const full = prefix ? `${prefix}.${key}` : key;
+    return value !== null && typeof value === 'object' ? flatten(value, full) : [[full, value]];
+  });
+}
 
-const c = (color, text) => `${COLORS[color]}${text}${COLORS.reset}`;
+const pluralBase = (key) => key.replace(PLURAL_SUFFIX, '');
 
-function getAllKeys(obj, prefix = '') {
-  const keys = [];
-  for (const [key, value] of Object.entries(obj)) {
-    const fullKey = prefix ? `${prefix}.${key}` : key;
-    if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-      keys.push(...getAllKeys(value, fullKey));
-    } else {
-      keys.push(fullKey);
+function load(locale) {
+  const entries = flatten(
+    JSON.parse(fs.readFileSync(path.join(LOCALES_DIR, `${locale}.json`), 'utf-8'))
+  );
+  const values = new Map(entries);
+  // `x_one` is a plural only when `x_other` exists, so ordinary keys ending in "_one" are safe.
+  const isPlural = (key) => PLURAL_SUFFIX.test(key) && values.has(`${pluralBase(key)}_other`);
+  const groups = new Map();
+  for (const [key, value] of entries) {
+    const name = isPlural(key) ? pluralBase(key) : key;
+    groups.set(name, {
+      plural: isPlural(key),
+      forms: { ...groups.get(name)?.forms, [key]: value },
+    });
+  }
+  return groups;
+}
+
+const placeholders = (text) =>
+  (String(text).match(/{{\s*[\w.]+/g) ?? []).map((p) => p.slice(2).trim());
+
+function compare(base, other, locale) {
+  const problems = [];
+  for (const name of base.keys()) if (!other.has(name)) problems.push(`missing: ${name}`);
+  for (const [name, { plural, forms }] of other) {
+    const reference = base.get(name);
+    if (!reference) {
+      problems.push(`not in ${BASE}.json: ${name}`);
+      continue;
+    }
+    if (reference.plural !== plural)
+      problems.push(`plural forms differ from ${BASE}.json: ${name}`);
+    if (plural) {
+      for (const form of new Intl.PluralRules(locale).resolvedOptions().pluralCategories) {
+        if (!(`${name}_${form}` in forms)) problems.push(`missing plural form: ${name}_${form}`);
+      }
+    }
+    const allowed = new Set(Object.values(reference.forms).flatMap(placeholders));
+    const used = new Set(Object.values(forms).flatMap(placeholders));
+    for (const p of used) if (!allowed.has(p)) problems.push(`unknown {{${p}}}: ${name}`);
+    for (const p of allowed) if (!used.has(p)) problems.push(`{{${p}}} is not used: ${name}`);
+    for (const [key, value] of Object.entries(forms)) {
+      if (String(value).trim() === '') problems.push(`empty: ${key}`);
     }
   }
-  return keys;
+  return problems;
 }
 
-function getValueAtPath(obj, keyPath) {
-  const parts = keyPath.split('.');
-  let current = obj;
-  for (const part of parts) {
-    if (current == null || typeof current !== 'object') return undefined;
-    current = current[part];
-  }
-  return current;
+const base = load(BASE);
+const locales = fs
+  .readdirSync(LOCALES_DIR)
+  .filter((file) => file.endsWith('.json'))
+  .map((file) => path.basename(file, '.json'));
+
+let failed = false;
+for (const locale of locales) {
+  const problems = compare(base, load(locale), locale);
+  if (problems.length > 0) failed = true;
+  console.log(`${problems.length > 0 ? '✗' : '✓'} ${locale}.json (${problems.length} problems)`);
+  problems.forEach((problem) => console.log(`    - ${problem}`));
 }
-
-function run() {
-  console.log(`\n  ${c('cyan', 'i18n Key Parity Check')}\n`);
-
-  // Parse locale files
-  let en, ar;
-  try {
-    en = JSON.parse(fs.readFileSync(EN_PATH, 'utf-8'));
-  } catch (err) {
-    console.log(`  ${c('red', '✗')} Failed to parse en.json: ${err.message}`);
-    process.exit(1);
-  }
-
-  if (!fs.existsSync(AR_PATH)) {
-    console.log(`  ${c('yellow', '⊘')} ar.json not found — skipping parity check\n`);
-    process.exit(0);
-  }
-
-  try {
-    ar = JSON.parse(fs.readFileSync(AR_PATH, 'utf-8'));
-  } catch (err) {
-    console.log(`  ${c('red', '✗')} Failed to parse ar.json: ${err.message}`);
-    process.exit(1);
-  }
-
-  const enKeys = getAllKeys(en);
-  const arKeys = getAllKeys(ar);
-  const enSet = new Set(enKeys);
-  const arSet = new Set(arKeys);
-
-  let hasErrors = false;
-
-  // Keys in en missing from ar
-  const missingInAr = enKeys.filter((k) => !arSet.has(k));
-  if (missingInAr.length > 0) {
-    hasErrors = true;
-    console.log(`  ${c('red', '✗')} Keys in en.json missing from ar.json (${missingInAr.length}):`);
-    missingInAr.forEach((k) => console.log(`    ${c('dim', '-')} ${k}`));
-    console.log('');
-  }
-
-  // Keys in ar missing from en
-  const missingInEn = arKeys.filter((k) => !enSet.has(k));
-  if (missingInEn.length > 0) {
-    hasErrors = true;
-    console.log(`  ${c('red', '✗')} Keys in ar.json missing from en.json (${missingInEn.length}):`);
-    missingInEn.forEach((k) => console.log(`    ${c('dim', '-')} ${k}`));
-    console.log('');
-  }
-
-  // Empty values in en
-  const emptyInEn = enKeys.filter((k) => getValueAtPath(en, k) === '');
-  if (emptyInEn.length > 0) {
-    hasErrors = true;
-    console.log(`  ${c('yellow', '⚠')} Empty values in en.json (${emptyInEn.length}):`);
-    emptyInEn.forEach((k) => console.log(`    ${c('dim', '-')} ${k}`));
-    console.log('');
-  }
-
-  // Empty values in ar
-  const emptyInAr = arKeys.filter((k) => getValueAtPath(ar, k) === '');
-  if (emptyInAr.length > 0) {
-    hasErrors = true;
-    console.log(`  ${c('yellow', '⚠')} Empty values in ar.json (${emptyInAr.length}):`);
-    emptyInAr.forEach((k) => console.log(`    ${c('dim', '-')} ${k}`));
-    console.log('');
-  }
-
-  if (!hasErrors) {
-    console.log(
-      `  ${c('green', '✓')} All ${enKeys.length} keys match between en.json and ar.json\n`
-    );
-    process.exit(0);
-  } else {
-    process.exit(1);
-  }
-}
-
-run();
+process.exit(failed ? 1 : 0);

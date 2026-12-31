@@ -30,6 +30,8 @@ export type { AccordionProps, AccordionItem } from './Accordion';
 export { EmptyState } from './EmptyState';
 export type { EmptyStateProps } from './EmptyState';
 export { ErrorBoundary } from './ErrorBoundary';
+export { LoadError } from './LoadError';
+export type { LoadErrorProps } from './LoadError';
 export { Loading } from './Loading';
 export type { LoadingProps } from './Loading';
 export { Notice } from './Notice';

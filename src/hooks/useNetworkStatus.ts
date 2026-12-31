@@ -1,23 +1,24 @@
 import NetInfo from '@react-native-community/netinfo';
 import { useEffect, useRef } from 'react';
-import { Alert } from 'react-native';
+import Toast from 'react-native-toast-message';
+import i18n from '@/i18n/config';
 
+/** Tells the user when the connection drops and when it is back. Call once, in the root layout. */
 export function useNetworkStatus() {
   const wasOffline = useRef(false);
 
-  useEffect(() => {
-    const unsubscribe = NetInfo.addEventListener((state) => {
-      const isOffline = !(state.isConnected && state.isInternetReachable !== false);
-
-      if (isOffline && !wasOffline.current) {
-        wasOffline.current = true;
-        Alert.alert('No Connection', 'You appear to be offline. Some features may not work.');
-      } else if (!isOffline && wasOffline.current) {
-        wasOffline.current = false;
-        Alert.alert('Back Online', 'Your connection has been restored.');
-      }
-    });
-
-    return () => unsubscribe();
-  }, []);
+  useEffect(
+    () =>
+      NetInfo.addEventListener((state) => {
+        // `null` means "not known yet", which is not the same as offline.
+        const isOffline = state.isConnected === false || state.isInternetReachable === false;
+        if (isOffline === wasOffline.current) return;
+        wasOffline.current = isOffline;
+        Toast.show({
+          type: isOffline ? 'error' : 'success',
+          text1: i18n.t(isOffline ? 'errors.offline' : 'errors.backOnline'),
+        });
+      }),
+    []
+  );
 }

@@ -50,6 +50,19 @@ describe('mapPetRow', () => {
     expect(pet.createdAt).toBe('2026-10-28');
   });
 
+  // BUG-057
+  it('takes the private fields only from the documents', () => {
+    const documents = { certificate_url: 'u1/doc.jpg', registration_number: 'KCI1' };
+    expect(mapPetRow({ ...row, ...documents })).toMatchObject({
+      certificatePath: undefined,
+      registrationNumber: undefined,
+    });
+    expect(mapPetRow(row, documents)).toMatchObject({
+      certificatePath: 'u1/doc.jpg',
+      registrationNumber: 'KCI1',
+    });
+  });
+
   it('treats any status other than available as not open to matching', () => {
     const pet = mapPetRow({ ...row, breeding_status: 'resting' });
     expect(pet.breedingStatus).toBe('resting');

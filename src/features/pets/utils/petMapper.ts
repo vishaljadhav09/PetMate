@@ -1,7 +1,10 @@
 import type { Tables, TablesInsert, TablesUpdate } from '@/types/database';
 import type { CreatePetData, Pet, StudTermsType, UpdatePetData } from '../types';
 
-type PetRow = Tables<'pets'>;
+/** Only the owner can always read these two, so they come from `pet_documents`, not the pet row. */
+type PrivateColumn = 'certificate_url' | 'registration_number';
+export type PetRow = Omit<Tables<'pets'>, PrivateColumn | 'location' | 'status' | 'updated_at'>;
+export type PetDocuments = Pick<Tables<'pets'>, PrivateColumn>;
 
 const STUD_TYPE_FROM_DB: Record<PetRow['stud_fee_type'], StudTermsType> = {
   fee: 'fixedFee',
@@ -10,14 +13,14 @@ const STUD_TYPE_FROM_DB: Record<PetRow['stud_fee_type'], StudTermsType> = {
   negotiable: 'negotiable',
 };
 
-const STUD_TYPE_TO_DB: Record<StudTermsType, PetRow['stud_fee_type']> = {
+export const STUD_TYPE_TO_DB: Record<StudTermsType, PetRow['stud_fee_type']> = {
   fixedFee: 'fee',
   pickOfLitter: 'pick_of_litter',
   free: 'free',
   negotiable: 'negotiable',
 };
 
-export function mapPetRow(row: PetRow): Pet {
+export function mapPetRow(row: PetRow, documents?: PetDocuments): Pet {
   return {
     id: row.id,
     ownerId: row.owner_id,
@@ -28,7 +31,7 @@ export function mapPetRow(row: PetRow): Pet {
     dateOfBirth: row.date_of_birth,
     vaccinationUpToDate: row.vaccination_up_to_date,
     pedigreeCertified: row.pedigree_certified,
-    registrationNumber: row.registration_number ?? undefined,
+    registrationNumber: documents?.registration_number ?? undefined,
     description: row.description ?? '',
     weightKg: row.weight_kg ?? undefined,
     coatColor: row.coat_color ?? undefined,
@@ -40,7 +43,7 @@ export function mapPetRow(row: PetRow): Pet {
     photos: row.photos,
     lastVetCheckup: row.last_vet_checkup ?? undefined,
     hipScore: row.hip_score ?? undefined,
-    certificatePath: row.certificate_url ?? undefined,
+    certificatePath: documents?.certificate_url ?? undefined,
     certificateShared: row.certificate_shared,
     litterRef: row.litter_ref ?? undefined,
     ownerAttestsBreedingReady: row.owner_attests_breeding_ready,

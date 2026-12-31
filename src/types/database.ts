@@ -356,6 +356,7 @@ export type Database = {
       };
       profile_private: {
         Row: {
+          language: string;
           match_alerts: boolean;
           address_line: string | null;
           email: string | null;
@@ -369,6 +370,7 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          language?: string;
           match_alerts?: boolean;
           address_line?: string | null;
           email?: string | null;
@@ -382,6 +384,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          language?: string;
           match_alerts?: boolean;
           address_line?: string | null;
           email?: string | null;
@@ -606,6 +609,11 @@ export type Database = {
           p_species?: Database['public']['Enums']['species_t'];
           p_vaccinated_only?: boolean;
           p_verified_only?: boolean;
+          p_pedigree_only?: boolean;
+          p_same_breed_only?: boolean;
+          p_stud_fee_type?: Database['public']['Enums']['stud_fee_type_t'];
+          p_saved_only?: boolean;
+          p_sort?: string;
         };
         Returns: {
           age_months: number;
@@ -628,8 +636,17 @@ export type Database = {
           species: Database['public']['Enums']['species_t'];
           stud_fee: number;
           stud_fee_type: Database['public']['Enums']['stud_fee_type_t'];
+          total_count: number;
           vaccination_up_to_date: boolean;
           verified: boolean;
+        }[];
+      };
+      pet_documents: {
+        Args: { p_pet_ids: string[] };
+        Returns: {
+          pet_id: string;
+          certificate_url: string | null;
+          registration_number: string | null;
         }[];
       };
       pet_age_months: { Args: { p_dob: string }; Returns: number };

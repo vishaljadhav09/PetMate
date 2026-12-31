@@ -15,7 +15,9 @@
     "edit": "Edit",
     "submit": "Submit",
     "ok": "OK",
-    "requiredLabel": "{{label}}, required"
+    "requiredLabel": "{{label}}, required",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "tabs": {
     "discover": "Discover",
@@ -32,7 +34,7 @@
     "noEligiblePetsTitle": "Add a breeding-age pet to browse",
     "noEligiblePetsMessage": "Discover is matched against one of your own eligible pets — add one to start browsing.",
     "matchingForLabel": "Matching for",
-    "searchPlaceholder": "Search breed or area...",
+    "searchPlaceholder": "Search by breed...",
     "radiusLabel": "Search radius",
     "radiusOption": "{{km}} km",
     "approximateNote": "Locations are approximate (about 500 m) to protect owners’ privacy.",
@@ -155,8 +157,10 @@
     "verifiedPet": "verified",
     "pedigreeShort": "Pedigree",
     "feeAmount": "₹{{amount}}",
+    "registered": "Registered",
     "unregistered": "Unregistered",
-    "vaccinesNeeded": "Vaccines needed"
+    "vaccinesNeeded": "Vaccines needed",
+    "distanceShort": "{{distance}} km"
   },
   "myPets": {
     "title": "My pets",
@@ -347,7 +351,8 @@
       "commentLabel": "Comment (optional)",
       "commentPlaceholder": "How did it go?",
       "submit": "Submit rating",
-      "success": "Thanks — your rating was added."
+      "success": "Thanks — your rating was added.",
+      "duplicate": "You already rated this match."
     },
     "cancelAction": "Cancel request",
     "contactRevealedLabel": "Contact {{name}}: {{phone}}",
@@ -384,6 +389,9 @@
     "proposedDateLabel": "Preferred meetup date",
     "sendRequestSubmit": "Send match request",
     "requestSentSuccess": "Match request sent.",
+    "requestAccepted": "Your request was accepted. See Requests for contact details.",
+    "unavailableTitle": "This pet is no longer available",
+    "unavailableMessage": "The owner may have removed or paused this listing.",
     "report": {
       "menuLabel": "Report this profile",
       "title": "Report profile",
@@ -398,7 +406,8 @@
       "detailsLabel": "Details (optional)",
       "detailsPlaceholder": "Anything that will help our team review this.",
       "submit": "Submit report",
-      "success": "Report submitted. Our team reviews every report before any action is taken."
+      "success": "Report submitted. Our team reviews every report before any action is taken.",
+      "duplicate": "You already reported this pet."
     },
     "approximate": "approximate",
     "lastVetCheckup": "Last vet checkup",
@@ -462,7 +471,32 @@
     "auth": "Authentication failed.",
     "duplicate": "You already have an active request for this pair of pets.",
     "permission": "You do not have permission to do that.",
-    "sessionExpired": "Your session expired. Please sign in again."
+    "sessionExpired": "Your session expired. Please sign in again.",
+    "offline": "You're offline. Some things may not work.",
+    "backOnline": "You're back online.",
+    "loadFailedTitle": "Couldn't load this",
+    "rules": {
+      "phoneRequired": "Add your phone number in your profile before sending requests.",
+      "breedingAge": "Both pets must have reached breeding age.",
+      "contactAfterAccept": "Contact details are shared only after the request is accepted.",
+      "dailyLimit": "Daily request limit reached. Try again tomorrow.",
+      "dobFuture": "Date of birth cannot be in the future.",
+      "petLimit": "Pet limit reached (5 active pets). Archive one or contact support.",
+      "petNotFound": "Pet not found.",
+      "oppositeGender": "Pets must be of opposite gender.",
+      "attestFirst": "Please confirm the pet is healthy and ready for breeding before setting it as available.",
+      "requestNotFound": "Request not found.",
+      "speciesMatch": "Species must match.",
+      "statusChange": "That status change is not allowed.",
+      "petUnavailable": "This pet is not available right now.",
+      "ownPetOnly": "You can only offer your own pet.",
+      "rateAfterMatch": "You can rate only after a completed match.",
+      "reportSelf": "You cannot report yourself.",
+      "requestOwnPet": "You cannot send a request to your own pet.",
+      "notInMatch": "You were not part of this match.",
+      "senderUnavailable": "Your pet is not set as available.",
+      "senderPending": "Your pet is still waiting for approval."
+    }
   },
   "validation": {
     "required": "This field is required",
@@ -474,12 +508,13 @@
     "usernameFormat": "Username can only contain letters, numbers, and underscores",
     "dateInvalid": "Please enter a valid date (YYYY-MM-DD)",
     "dobFuture": "Date of birth can't be in the future",
+    "dobTooEarly": "Enter a more recent date of birth",
     "nameTooLong": "Name must be at most 40 characters",
     "breedTooLong": "Breed must be at most 60 characters",
     "descriptionMax": "Description must be at most 500 characters",
     "cityTooLong": "City must be at most 60 characters",
     "studFeeRequired": "Enter a fee amount for a fixed-fee stud",
-    "studFeeMin": "Fee amount can't be negative",
+    "studFeeRange": "Enter a whole amount from 0 to 10,00,000",
     "registrationNumberRequired": "Enter a registration number for a pedigree-certified pet",
     "registrationNumberTooLong": "Registration number must be at most 40 characters",
     "messageMax": "Message must be at most 300 characters",

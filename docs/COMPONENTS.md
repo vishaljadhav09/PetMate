@@ -459,6 +459,18 @@ const faqItems = [
 
 ## Feedback Components
 
+### LoadError
+
+**File:** `src/common/components/LoadError/LoadError.tsx`
+
+Shown instead of content that failed to load: a readable reason and a Retry button. Props: `error` (the query's error) and `onRetry`.
+
+```tsx
+<LoadError error={query.error} onRetry={() => query.refetch()} />
+```
+
+---
+
 ### EmptyState
 
 **File:** `src/common/components/EmptyState/EmptyState.tsx`

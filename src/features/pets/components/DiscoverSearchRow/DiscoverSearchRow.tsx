@@ -45,7 +45,7 @@ export function DiscoverSearchRow({
       >
         <Icon name="options-outline" size={16} color={theme.colors.text.primary} />
         {active && (
-          <View style={styles.badge}>
+          <View style={styles.badge} aria-hidden>
             <Text style={styles.count}>{activeFilterCount}</Text>
           </View>
         )}

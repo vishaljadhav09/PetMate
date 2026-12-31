@@ -75,6 +75,8 @@ export function Select({
         accessibilityRole="combobox"
         accessibilityLabel={required && label ? t('common.requiredLabel', { label }) : label}
         accessibilityState={{ expanded: open, disabled }}
+        accessibilityValue={{ text: displayText }}
+        accessibilityHint={error}
       >
         <View style={styles.trigger}>
           <Text
@@ -91,7 +93,7 @@ export function Select({
         </View>
       </Pressable>
       {error && (
-        <Text variant="caption" style={styles.errorText}>
+        <Text variant="caption" style={styles.errorText} accessibilityRole="alert">
           {error}
         </Text>
       )}
@@ -104,7 +106,12 @@ export function Select({
         navigationBarTranslucent
       >
         <EnterView from="fade" duration={ENTER_DURATION_MS} style={styles.backdrop}>
-          <Pressable style={RNStyleSheet.absoluteFill} onPress={handleClose} />
+          <Pressable
+            style={RNStyleSheet.absoluteFill}
+            onPress={handleClose}
+            accessibilityRole="button"
+            accessibilityLabel={t('common.close')}
+          />
           <EnterView from="slide" duration={ENTER_DURATION_MS} style={styles.sheet}>
             <ScrollView
               contentContainerStyle={styles.listContent}
@@ -119,7 +126,7 @@ export function Select({
                     onPress={() => handleSelect(item.value)}
                     disabled={item.disabled}
                     accessibilityRole="radio"
-                    accessibilityState={{ selected, disabled: item.disabled }}
+                    accessibilityState={{ selected, checked: selected, disabled: item.disabled }}
                   >
                     <View style={styles.option}>
                       <Text

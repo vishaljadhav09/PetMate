@@ -1,10 +1,4 @@
-import {
-  useInfiniteQuery,
-  useMutation,
-  useQueries,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/providers/auth/authStore';
 import {
   createPet,
@@ -19,19 +13,24 @@ import {
   deletePet,
 } from '../services/petsService';
 import type { NearbyArgs } from '../services/petsService';
-import type { CreatePetData, Pet, PetAddress, PetFilters, UpdatePetData } from '../types';
+import type { CreatePetData, PetAddress, PetFilters, UpdatePetData } from '../types';
 
 export const PETS_KEYS = {
   all: ['pets'] as const,
   list: (filters?: PetFilters) => [...PETS_KEYS.all, 'list', filters ?? {}] as const,
   detail: (id: string) => [...PETS_KEYS.all, 'detail', id] as const,
   address: (id: string) => [...PETS_KEYS.all, 'address', id] as const,
+  nearby: (args?: Omit<NearbyArgs, 'page'>) => [...PETS_KEYS.all, 'nearby', args] as const,
   owners: ['petOwners'] as const,
   owner: (id: string) => [...PETS_KEYS.owners, id] as const,
 };
 
-export function usePets(filters?: PetFilters) {
-  return useQuery({ queryKey: PETS_KEYS.list(filters), queryFn: () => fetchPets(filters) });
+export function usePets(filters?: PetFilters, enabled = true) {
+  return useQuery({
+    queryKey: PETS_KEYS.list(filters),
+    queryFn: () => fetchPets(filters),
+    enabled,
+  });
 }
 
 export function usePet(id: string) {
@@ -39,6 +38,8 @@ export function usePet(id: string) {
     queryKey: PETS_KEYS.detail(id),
     queryFn: () => fetchPetById(id),
     enabled: !!id,
+    // The pet sheets show the error themselves.
+    meta: { silent: true },
   });
 }
 
@@ -78,22 +79,6 @@ export function usePetOwner(ownerId: string) {
   });
 }
 
-/** Average rating per owner id for a set of owners, sharing the cache with `usePetOwner`. */
-export function useOwnerRatings(ownerIds: string[]): Record<string, number> {
-  const uniqueIds = [...new Set(ownerIds)];
-  const results = useQueries({
-    queries: uniqueIds.map((id) => ({
-      queryKey: PETS_KEYS.owner(id),
-      queryFn: () => fetchPetOwner(id),
-    })),
-  });
-  const ratings: Record<string, number> = {};
-  results.forEach((result, index) => {
-    if (result.data) ratings[uniqueIds[index]] = result.data.ratingAverage;
-  });
-  return ratings;
-}
-
 export function useCreatePet() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -120,7 +105,7 @@ export function useUpdatePet() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdatePetData }) => updatePet(id, data),
-    onSuccess: (updated: Pet) => {
+    onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: PETS_KEYS.all });
       queryClient.invalidateQueries({ queryKey: PETS_KEYS.detail(updated.id) });
     },
@@ -129,11 +114,11 @@ export function useUpdatePet() {
 
 export function useNearbyPets(args: Omit<NearbyArgs, 'page'> | undefined) {
   return useInfiniteQuery({
-    queryKey: [...PETS_KEYS.all, 'nearby', args] as const,
+    queryKey: PETS_KEYS.nearby(args),
     queryFn: ({ pageParam }) => fetchNearbyPets({ ...(args as NearbyArgs), page: pageParam }),
     initialPageParam: 0,
     getNextPageParam: (lastPage, _pages, lastPageParam) =>
-      lastPage.length === NEARBY_PAGE_SIZE ? lastPageParam + 1 : undefined,
+      (lastPageParam + 1) * NEARBY_PAGE_SIZE < lastPage.total ? lastPageParam + 1 : undefined,
     enabled: !!args,
   });
 }

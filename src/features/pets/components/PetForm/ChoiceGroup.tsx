@@ -44,7 +44,7 @@ export function ChoiceGroup<T extends string>({
                 hitSlop={{ top: 4, bottom: 4 }}
                 style={[styles.choice, selected && styles.choiceSelected]}
                 accessibilityRole="radio"
-                accessibilityState={{ selected }}
+                accessibilityState={{ selected, checked: selected }}
               >
                 <Text style={[styles.choiceText, selected && styles.choiceTextSelected]}>
                   {option.label}

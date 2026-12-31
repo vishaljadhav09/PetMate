@@ -56,7 +56,9 @@ export function Dialog({
         <Pressable
           style={RNStyleSheet.absoluteFill}
           onPress={dismissOnBackdropPress ? onDismiss : undefined}
-          accessibilityLabel={t('common.close')}
+          // The close button in the sheet is the one for keyboards and screen readers.
+          accessible={false}
+          focusable={false}
         />
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -95,6 +97,8 @@ export function Dialog({
                         title={action.label}
                         variant={action.variant ?? 'outline'}
                         fullWidth
+                        loading={action.loading}
+                        disabled={action.disabled}
                         onPress={action.onPress}
                       />
                     </View>

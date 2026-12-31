@@ -23,6 +23,7 @@ export function Switch({
   size = 'md',
   label,
   description,
+  accessibilityLabel = label,
   compact = false,
 }: SwitchProps) {
   const progress = useSharedValue(value ? 1 : 0);
@@ -42,7 +43,7 @@ export function Switch({
       onPress={() => onValueChange(!value)}
       disabled={disabled}
       accessibilityRole="switch"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ checked: value, disabled }}
       hitSlop={label ? undefined : 11}
     >

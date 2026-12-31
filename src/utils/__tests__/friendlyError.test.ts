@@ -19,15 +19,26 @@ describe('friendlyError', () => {
     expect(friendlyError({ message: 'JWT expired' }, t)).toBe('t:errors.sessionExpired');
   });
 
-  it('shows database rule messages as written', () => {
+  it('translates known database rule messages and shows new ones as written', () => {
     expect(friendlyError({ code: 'P0001', message: 'Species must match' }, t)).toBe(
-      'Species must match'
+      't:errors.rules.speciesMatch'
     );
+    expect(friendlyError({ code: 'P0001', message: 'A new rule' }, t)).toBe('A new rule');
+  });
+
+  it('uses the caller wording for something that already exists', () => {
+    expect(friendlyError({ code: '23505', message: 'x' }, t, 'my.key')).toBe('t:my.key');
   });
 
   it('maps a network failure', () => {
     expect(friendlyError(new Error('Network request failed'), t)).toBe('t:errors.network');
   });
+
+  // BUG-017: Supabase returns lost connections as plain objects
+  it.each(['TypeError: Network request failed', 'TypeError: Failed to fetch'])(
+    'recognises %s from Supabase',
+    (message) => expect(friendlyError({ message, code: '' }, t)).toBe('t:errors.network')
+  );
 
   it('falls back to the generic message', () => {
     expect(friendlyError(new Error('boom'), t)).toBe('t:errors.generic');

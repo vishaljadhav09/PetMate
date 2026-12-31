@@ -5,7 +5,9 @@ import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import {
   Button,
+  EmptyState,
   Icon,
+  LoadError,
   Loading,
   Notice,
   SheetFrame,
@@ -27,10 +29,12 @@ import { useMyPets, usePet, usePetOwner } from '@/features/pets/hooks/usePets';
 import { ageLabel, isBreedingEligible } from '@/features/pets/utils/breedingEligibility';
 import { getMatchIncompatibilityReason } from '@/features/pets/utils/matchCompatibility';
 import { ownerPlace } from '@/features/pets/utils/ownerPlace';
+import { useGoBack } from '@/hooks/useGoBack';
 import { useAuthStore } from '@/providers/auth/authStore';
 import { hs, rf, vs } from '@/theme/metrics';
 import { distanceBetweenKm } from '@/utils/distance';
 import { formatMonthYear } from '@/utils/formatDate';
+import { isNotFoundError } from '@/utils/friendlyError';
 
 interface FactProps {
   label: string;
@@ -61,12 +65,14 @@ function Fact({ label, value, tone = 'default', half = false }: FactProps) {
 export default function PetDetailScreen() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
+  const goBack = useGoBack();
   const { id, senderPetId, distanceKm } = useLocalSearchParams<{
     id: string;
     senderPetId?: string;
     distanceKm?: string;
   }>();
-  const { data: pet, isLoading: isPetLoading } = usePet(id);
+  const petQuery = usePet(id);
+  const pet = petQuery.data;
   const userId = useAuthStore((s) => s.user?.id);
   const ownerId = pet?.ownerId ?? '';
   const { data: owner } = usePetOwner(ownerId);
@@ -78,10 +84,21 @@ export default function PetDetailScreen() {
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [isCertificateOpen, setIsCertificateOpen] = useState(false);
 
-  if (isPetLoading || !pet) {
+  if (!pet) {
+    let placeholder = <Loading />;
+    if (isNotFoundError(petQuery.error)) {
+      placeholder = (
+        <EmptyState
+          title={t('petDetail.unavailableTitle')}
+          message={t('petDetail.unavailableMessage')}
+        />
+      );
+    } else if (petQuery.isError) {
+      placeholder = <LoadError error={petQuery.error} onRetry={() => petQuery.refetch()} />;
+    }
     return (
-      <SheetFrame onDismiss={() => router.back()} title={t('petDetail.title')}>
-        <Loading />
+      <SheetFrame onDismiss={goBack} title={t('petDetail.title')}>
+        {placeholder}
       </SheetFrame>
     );
   }
@@ -118,12 +135,14 @@ export default function PetDetailScreen() {
     blockedReason = t(`pets.matchIncompatibility.${incompatibilityReason}`);
   }
 
-  const alreadyRequested = (requests ?? []).some(
+  // The database allows one live request (new or accepted) per pair of pets.
+  const liveRequest = (requests ?? []).find(
     (request) =>
-      request.status === 'new' &&
+      (request.status === 'new' || request.status === 'accepted') &&
       request.senderPetId === senderPet?.id &&
       request.recipientPetId === pet.id
   );
+  const alreadyRequested = !!liveRequest;
   const ownerFirstName = owner?.name.split(' ')[0] ?? '';
 
   const requestTitle = senderPet
@@ -143,7 +162,11 @@ export default function PetDetailScreen() {
     footer = (
       <View style={styles.sent}>
         <Icon name="checkmark-circle-outline" size={16} variant="primary" />
-        <Text style={styles.sentText}>{t('petDetail.requestSentSuccess')}</Text>
+        <Text style={styles.sentText}>
+          {liveRequest?.status === 'accepted'
+            ? t('petDetail.requestAccepted')
+            : t('petDetail.requestSentSuccess')}
+        </Text>
       </View>
     );
   } else if (isRequestOpen) {
@@ -159,7 +182,7 @@ export default function PetDetailScreen() {
 
   return (
     <SheetFrame
-      onDismiss={() => router.back()}
+      onDismiss={goBack}
       headerStart={
         <View style={styles.forPill}>
           <Text style={styles.forPillText} numberOfLines={1}>
@@ -227,8 +250,8 @@ export default function PetDetailScreen() {
           <Fact
             label={t('petDetail.stats.registry')}
             value={
-              pet.pedigreeCertified && pet.registrationNumber
-                ? pet.registrationNumber
+              pet.pedigreeCertified
+                ? (pet.registrationNumber ?? t('pets.registered'))
                 : t('petDetail.stats.notRegistered')
             }
           />

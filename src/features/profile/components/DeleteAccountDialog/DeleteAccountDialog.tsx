@@ -37,8 +37,13 @@ export function DeleteAccountDialog({ visible, onDismiss }: DeleteAccountDialogP
       message={t('profile.deleteAccountMessage')}
       dismissOnBackdropPress={!isDeleting}
       actions={[
-        { label: t('common.cancel'), onPress: handleDismiss },
-        { label: t('common.delete'), onPress: handleDelete, variant: 'decline' },
+        { label: t('common.cancel'), onPress: handleDismiss, disabled: isDeleting },
+        {
+          label: t('common.delete'),
+          onPress: handleDelete,
+          variant: 'decline',
+          loading: isDeleting,
+        },
       ]}
     />
   );
